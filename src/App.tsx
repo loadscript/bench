@@ -1,7 +1,7 @@
 // src/App.tsx — dev shell for the @agentic/bench dashboard.
 //
 // THE FLEET IS LOADED FROM A USER-SUPPLIED OPENAI-COMPATIBLE ENDPOINT: the
-// operator enters a base URL (e.g. http://192.168.50.109:5500/providers/private/v1
+// operator enters a base URL (e.g. http://192.168.50.109:6660/providers/private/v1
 // — the pre-filled default) in an input dialog. On load the app asks that
 // endpoint's OpenAI-compatible catalog (GET {base}/models — core/provider.ts
 // fetchProviderModels) which models exist. Every catalog entry becomes a

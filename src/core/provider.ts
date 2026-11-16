@@ -50,7 +50,7 @@ export type ProviderModelsResponse = {
 };
 
 // Normalize a base URL: strip trailing slashes so `${base}/models` can never
-// double up ('http://h:5500/v1/' + 'models' → '…v1//models').
+// double up ('http://h:6660/v1/' + 'models' → '…v1//models').
 const normalizeBaseUrl = (baseUrl: string): string => baseUrl.replace(/\/+$/, '');
 
 // Read a server error body when available, with a deterministic status
