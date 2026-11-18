@@ -5,11 +5,11 @@
 //   Running  — one bench in flight, live feed lines
 //   Empty    — pristine idle state (everything em-dashes / placeholders)
 //
-// These stories double as the interaction tests via @library/test's
+// These stories double as the interaction tests via @presource/test's
 // storybookTestRunner (see BenchDashboard.test.tsx), so the `play` functions
 // below are the executable spec.
 import { Meta } from '@storybook/react';
-import { asStory, configureStoryControls } from '@library/test';
+import { asStory, configureStoryControls } from '@presource/test';
 import React from 'react';
 import { BenchDashboard } from './BenchDashboard';
 import { sampleReports, samplePrompt, sampleLogs, runningLogs, sampleEntries, runningEntry } from './sample';
