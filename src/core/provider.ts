@@ -6,13 +6,12 @@
 // chat-completions endpoint (POST {provider}/v1/chat/completions).
 //
 // DEPLOYMENT CONTEXT (mirrors distribution/chat-assistant/src/api/config.ts):
-// the provider is a SEPARATE service listening on the PROVIDER port. Every
-// runtime endpoint under /providers/private declares
-// `port: LOCAL_AREA_NETWORK_PROVIDER_PORT`
-// (runtime/endpoint/provider/private/models/service-route.ts:36,
-// .../chat-completion/service-route.ts:7), so the base origin is assembled
-// from LOCAL_AREA_NETWORK_HOST_NAME + LOCAL_AREA_NETWORK_PROVIDER_PORT —
-// NOT the database port and not a static-host-relative path.
+// the deployed provider is the Rust service, a SEPARATE process listening on
+// LOCAL_AREA_NETWORK_PROVIDER_PORT. That constant is 8800 now; the TypeScript
+// provider's own 6660 listener lives in @agentic/provider and is not consumed
+// outside the provider. The base origin is assembled from
+// LOCAL_AREA_NETWORK_HOST_NAME + LOCAL_AREA_NETWORK_PROVIDER_PORT — NOT the
+// database port and not a static-host-relative path.
 //
 // Credentials never live here: the provider injects them server-side, so the
 // browser sends no Authorization header (same pattern as
@@ -50,7 +49,7 @@ export type ProviderModelsResponse = {
 };
 
 // Normalize a base URL: strip trailing slashes so `${base}/models` can never
-// double up ('http://h:6660/v1/' + 'models' → '…v1//models').
+// double up ('http://h:8800/v1/' + 'models' → '…v1//models').
 const normalizeBaseUrl = (baseUrl: string): string => baseUrl.replace(/\/+$/, '');
 
 // Read a server error body when available, with a deterministic status
