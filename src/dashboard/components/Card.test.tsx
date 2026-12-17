@@ -76,7 +76,7 @@ describe('Card layout', () => {
         const body = container.querySelector('section > div') as HTMLElement;
         expect(body).toBeTruthy();
         const bodyStyle = window.getComputedStyle(body);
-        expect(bodyStyle.minHeight).toBe('0px');
+        expect(bodyStyle.minHeight).toBe('0');
         expect(bodyStyle.flexGrow).toBe('1');
 
         cleanup();

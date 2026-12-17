@@ -1,5 +1,5 @@
 // Vitest config for @agentic/bench — mirrors the distribution/* apps
-// (e.g. chat-assistant): jsdom + globals because the package contains a
+// (e.g. chat-assistant): happy-dom + globals because the package contains a
 // React dashboard (App.test.tsx renders with @testing-library/react) and
 // storybook-based interaction tests (BenchDashboard.test.tsx) that rely on
 // the global describe/it APIs.
@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { formatBuildStamp } from './src/build-stamp.ts';
+import { fileURLToPath } from 'node:url';
 
 // Mirror vite.config.ts's `__APP_VERSION__` define so the tests resolve the
 // application version from the same single source (this package's
@@ -45,7 +46,8 @@ export default defineConfig({
         }
     },
     test: {
-        environment: 'jsdom',
+        setupFiles: [fileURLToPath(new URL('../../../vitest.setup.ts', import.meta.url))],
+        environment: 'happy-dom',
         globals: true,
         include: ['src/**/*.{test,spec}.{ts,tsx}'],
         passWithNoTests: true
