@@ -40,6 +40,9 @@
 // column unmount/remount).
 import React from 'react';
 import { styledComponent } from '@presource/react';
+// RIGHTLESS ICONS — the empty-column bolt is the icon package's Bolt now (the
+// ⚡ text stand-in retired; same 24px footprint the emoji glyph drew at).
+import { BoltIcon } from '@rightless/icons';
 import { DEFAULT_PROVIDER_URL } from '../../core';
 import {
     defineBenchPlugin,
@@ -137,7 +140,8 @@ const createColumn = (spec: ModelBenchSpec) => {
                     </ColumnEntries>
                 ) : (
                     <ColumnEmpty>
-                        <ColumnEmptyIcon aria-hidden="true">{'⚡'}</ColumnEmptyIcon>
+                        {/* Decorative stand for the retired ⚡ glyph — the title below says it. */}
+                        <BoltIcon size={24} aria-hidden="true" />
                         <ColumnEmptyTitle>{'Not benchmarked yet'}</ColumnEmptyTitle>
                         <ColumnEmptyHint>{'Pick scenarios and press New Run — each run adds an entry here.'}</ColumnEmptyHint>
                     </ColumnEmpty>
@@ -949,7 +953,8 @@ const ColumnEmpty = styledComponent('div', {
     padding: '40px 16px'
 });
 
-const ColumnEmptyIcon = styledComponent('span', { fontSize: 24 });
+// (The retired ColumnEmptyIcon span — an emoji-size wrapper — is gone; the
+// BoltIcon carries its own 24px box.)
 
 const ColumnEmptyTitle = styledComponent('span', {
     fontSize: 14,
