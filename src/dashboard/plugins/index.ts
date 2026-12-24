@@ -110,7 +110,9 @@ const demoFactories = DEMO_CATALOG_MODELS.map((model) =>
         iterations: BENCH_ITERATIONS,
         concurrency: BENCH_CONCURRENCY,
         // Offline transport: deterministic streaming mock, injectable sleep
-        createProvider: () => createDemoTransport(model)
+        createProvider: () => createDemoTransport(model),
+        // Do not let the standalone Truth fallback masquerade as a real run.
+        demo: true
     })
 );
 

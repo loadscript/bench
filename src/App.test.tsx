@@ -120,7 +120,7 @@ describe('App (dev shell)', () => {
     it('starts on the provider dialog with the default URL pre-filled', async () => {
         stubFetch();
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Dialog chrome — the brand title carries the package version
         expect(screen.getByText(EXPECTED_PRODUCT_TITLE)).toBeTruthy();
@@ -138,7 +138,7 @@ describe('App (dev shell)', () => {
     it('surfaces the provider error and stays on the dialog when the load fails', async () => {
         stubFailingFetch();
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         await act(async () => {
             loadButton().click();
@@ -160,7 +160,7 @@ describe('App (dev shell)', () => {
     it('loads any OpenAI-compatible catalog and mounts the dashboard with one rail entry per model', async () => {
         const mock = stubFetch();
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Swap in a custom OpenAI-compatible base URL (NOT the LAN default)
         await setUrl('http://mock.local/v1');
@@ -211,7 +211,7 @@ describe('App (dev shell)', () => {
         expect(typeof BENCH_PROMPT).toBe('string');
 
         const mock = stubFetch();
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Load the fleet from the stub provider
         await setUrl('http://mock.local/v1');
@@ -262,7 +262,7 @@ describe('App (dev shell)', () => {
 
     it('rail clicks toggle model columns (multi-select: several columns at once)', async () => {
         stubFetch();
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Load the fleet from the stub provider
         await setUrl('http://mock.local/v1');
@@ -326,7 +326,7 @@ describe('App (dev shell)', () => {
             throw new Error(`unexpected fetch: ${url}`);
         }) as unknown as typeof fetch;
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         await setUrl('http://mock.local/v1');
         await act(async () => {
@@ -394,7 +394,7 @@ describe('App (dev shell)', () => {
             throw new Error(`unexpected fetch: ${url}`);
         }) as unknown as typeof fetch;
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         await setUrl('http://mock.local/v1');
         await act(async () => {
@@ -470,7 +470,7 @@ describe('App (dev shell)', () => {
 
     it('theme control: dark/light force the palette, system follows the OS preference', async () => {
         stubFetch();
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Load the fleet to mount the dashboard (the header hosts the control)
         await setUrl('http://mock.local/v1');
@@ -595,7 +595,7 @@ describe('App (dev shell)', () => {
             throw new Error(`unexpected fetch: ${url}`);
         }) as unknown as typeof fetch;
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         // Load the fleet from the stub provider
         await setUrl('http://mock.local/v1');
@@ -690,7 +690,7 @@ describe('App (dev shell)', () => {
             throw new Error(`unexpected fetch: ${url}`);
         }) as unknown as typeof fetch;
 
-        render(<App />);
+        render(<App dashboardVariant="legacy" />);
 
         await setUrl('http://mock.local/v1');
         await act(async () => {

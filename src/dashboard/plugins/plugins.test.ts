@@ -9,7 +9,7 @@
 //     the display label flows through to the loaded plugin.
 import { describe, expect, it } from 'vitest';
 import { BENCH_FRAMEWORK } from '../framework';
-import { catalogToPluginFactories, modelDisplayName, stripModelPrefix } from './index';
+import { catalogToPluginFactories, modelDisplayName, PLUGINS, stripModelPrefix } from './index';
 
 describe('stripModelPrefix', () => {
     it('strips the organisation/provider prefix at the LAST slash', () => {
@@ -78,5 +78,15 @@ describe('catalogToPluginFactories', () => {
         const snapshot = [...models];
         catalogToPluginFactories(models);
         expect(models).toEqual(snapshot);
+    });
+});
+
+describe('demo fleet metadata', () => {
+    it('marks only the explicit offline fallback fleet as demo', () => {
+        const demoPlugins = PLUGINS.map((factory) => factory(BENCH_FRAMEWORK));
+        expect(demoPlugins.map((plugin) => plugin.demo)).toEqual([true, true, true]);
+
+        const [realPlugin] = catalogToPluginFactories([{ id: 'real/model' }]).map((factory) => factory(BENCH_FRAMEWORK));
+        expect(realPlugin.demo).toBeUndefined();
     });
 });

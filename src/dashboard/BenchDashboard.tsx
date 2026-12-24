@@ -1,9 +1,10 @@
 // dashboard/BenchDashboard.tsx — the @agentic/bench dashboard orchestrator.
 //
 // The dashboard is a FRAMEWORK HOST (mirrors
-// distribution/maths/src/components/MathsDashboard.tsx). It contains no bench
-// logic of its own — the bench tests live in TWO plugin families, both loaded
-// from the framework:
+// distribution/maths/src/components/MathsDashboard.tsx). Its default variant
+// delegates the live Truth suite to dashboard/truth/TruthDashboard.tsx; the
+// legacy bench tests below live in TWO plugin families, both loaded from the
+// framework:
 //
 //   MODEL plugins    dashboard/plugins/    → the rail (one entry per model)
 //   SCENARIO plugins dashboard/scenarios/  → the execution header's dropdown
@@ -69,6 +70,7 @@ import {
 } from './framework';
 import { PLUGINS } from './plugins';
 import { SCENARIOS } from './scenarios';
+import { TruthDashboard } from './truth/TruthDashboard';
 
 // Outer shell: light page background, the one full-height flex column
 const DashboardShell = styledComponent('div', {
@@ -88,6 +90,16 @@ const DashboardShell = styledComponent('div', {
 // column — leaderboard / timeline / console — and the fleet stats strip were
 // removed). Generous padding keeps the content card clear of the
 // header/rail/footer.
+// TruthBoard owns a dark, scrollable full-page canvas; the legacy shell keeps
+// its original clipped card layout.
+const TruthDashboardShell = styledComponent('div', {
+    height: '100%',
+    width: '100%',
+    minHeight: '100vh',
+    overflow: 'auto',
+    background: '#090d10'
+});
+
 const MainBand = styledComponent('main', {
     flex: 1,
     minHeight: 0,
@@ -121,6 +133,13 @@ const PluginColumn = styledComponent('div', {
 });
 
 export type BenchDashboardProps = {
+    /** Default Truth suite host; legacy is retained for existing integrations. */
+    variant?: 'truth' | 'legacy';
+    providerUrl?: string;
+    providerError?: string;
+    providerLoading?: boolean;
+    onProviderUrlChange?: (url: string) => void;
+    onLoadModels?: () => void;
     // Latest finished BenchmarkReport per benchmarked model (legacy fleet
     // view — feeds the footer roll-up; per-model run history lives in
     // `entries`)
@@ -155,7 +174,22 @@ export type BenchDashboardProps = {
  * header, and one column per selected model benchmarked by each New Run.
  */
 export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
-    const { reports, entries, logs, status, prompt, onNewRun, pluginFactories, scenarioFactories } = props;
+    const {
+        reports,
+        entries,
+        logs,
+        status,
+        prompt,
+        onNewRun,
+        pluginFactories,
+        scenarioFactories,
+        variant = 'truth',
+        providerUrl,
+        providerError,
+        providerLoading,
+        onProviderUrlChange,
+        onLoadModels
+    } = props;
 
     const reportList = reports ?? [];
     // The fleet: injected factories win, else the offline fallback fleet.
@@ -177,8 +211,9 @@ export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
         onNewRun: onNewRun ?? (() => {})
     };
 
+    const Shell = variant === 'truth' ? TruthDashboardShell : DashboardShell;
     return (
-        <DashboardShell>
+        <Shell>
             {/* One reactive context scope for the entire dashboard */}
             <BenchContextProvider data={contextData}>
                 {/* Framework body — must render INSIDE the provider so hosts
@@ -187,9 +222,15 @@ export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
                     fleet={fleet}
                     scenarioSet={scenarioSet}
                     onNewRun={onNewRun}
+                    variant={variant}
+                    providerUrl={providerUrl}
+                    providerError={providerError}
+                    providerLoading={providerLoading}
+                    onProviderUrlChange={onProviderUrlChange}
+                    onLoadModels={onLoadModels}
                 />
             </BenchContextProvider>
-        </DashboardShell>
+        </Shell>
     );
 });
 
@@ -200,11 +241,23 @@ export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
 function BenchDashboardBody({
     fleet,
     scenarioSet,
-    onNewRun
+    onNewRun,
+    variant,
+    providerUrl,
+    providerError,
+    providerLoading,
+    onProviderUrlChange,
+    onLoadModels
 }: {
     fleet: BenchPluginFactory[];
     scenarioSet: BenchScenarioFactory[];
     onNewRun?: () => void;
+    variant: 'truth' | 'legacy';
+    providerUrl?: string;
+    providerError?: string;
+    providerLoading?: boolean;
+    onProviderUrlChange?: (url: string) => void;
+    onLoadModels?: () => void;
 }) {
     // THEME SYNC: applies the palette for the current mode (default 'system'
     // — follows the OS) and live-follows OS changes while in system mode.
@@ -219,12 +272,31 @@ function BenchDashboardBody({
     // The scenario family loads through the SAME progressive mechanism —
     // its own loader instance feeding the execution header's dropdown (and
     // the columns' context, injected by the hosts below).
-    const { plugins: loadedScenarios } = useBenchPluginLoader(scenarioSet, BENCH_FRAMEWORK);
+    const { plugins: loadedScenarios } = useBenchPluginLoader(
+        variant === 'legacy' ? scenarioSet : [],
+        BENCH_FRAMEWORK
+    );
 
     // Registry hook: reconciles the model selection (multi-select; default-
     // once fallback to the first registered plugin while the operator has
     // not toggled anything) and hands back the ordered plugin list.
     const { plugins } = useBenchPluginRegistry(loadedPlugins);
+
+    // The default app surface is the live Truth suite. Legacy scenarios and
+    // columns remain mounted only for callers that explicitly choose variant.
+    if (variant === 'truth') {
+        return (
+            <TruthDashboard
+                plugins={loadedPlugins}
+                pluginsDone={pluginsDone}
+                providerUrl={providerUrl}
+                providerError={providerError}
+                providerLoading={providerLoading}
+                onProviderUrlChange={onProviderUrlChange}
+                onLoadModels={onLoadModels}
+            />
+        );
+    }
 
     return (
         <>

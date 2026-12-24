@@ -17,7 +17,9 @@
 // browser sends no Authorization header (same pattern as
 // distribution/chat-assistant/src/api/provider.ts:101-128).
 
+import { isObject, isString } from '@presource/core';
 import { LOCAL_AREA_NETWORK_HOST_NAME, LOCAL_AREA_NETWORK_PROVIDER_PORT } from '@config/environment';
+import type { BenchGenerationOptions } from './types';
 
 // Assembled provider origin: http://<LAN host>:<PROVIDER port>. The provider
 // service owns the /providers/private/v1 route prefix
@@ -52,12 +54,22 @@ export type ProviderModelsResponse = {
 // double up ('http://h:8800/v1/' + 'models' → '…v1//models').
 const normalizeBaseUrl = (baseUrl: string): string => baseUrl.replace(/\/+$/, '');
 
+// Provider errors use both an OpenAI-style string and an object with a
+// diagnostic message. Keep the original text rather than replacing it with a
+// generic HTTP/status message.
+const providerErrorDiagnostic = (error: unknown): string | undefined => {
+    if (isString(error) && error.length > 0) return error;
+    if (isObject(error) && isString(error.message) && error.message.length > 0) return error.message;
+    return undefined;
+};
+
 // Read a server error body when available, with a deterministic status
 // fallback (mirrors distribution/chat-assistant/src/api/provider.ts:68-76).
 const errorMessage = async (response: Response, fallback: string): Promise<string> => {
     try {
         const data = await response.json();
-        if (typeof data?.error === 'string' && data.error.length > 0) return data.error;
+        const diagnostic = providerErrorDiagnostic(data?.error);
+        if (diagnostic !== undefined) return diagnostic;
     } catch {
         // Non-JSON error body → the status-based fallback below still applies.
     }
@@ -94,7 +106,8 @@ const streamCompletion = async (
     model: string,
     messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
     onUpdate?: (chunk: string) => void,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    sampling?: BenchGenerationOptions
 ): Promise<import('./types').BenchGeneration> => {
     // SSE request — stream: true mirrors
     // distribution/chat-assistant/src/api/provider.ts:115-128.
@@ -112,6 +125,17 @@ const streamCompletion = async (
             // responses unless explicitly opted in — request it so
             // the bench reports real token counts when available.
             stream_options: { include_usage: true },
+            // Undefined fields are omitted by JSON.stringify, so legacy calls
+            // that do not supply sampling retain their original payload.
+            ...(sampling
+                ? {
+                      temperature: sampling.temperature,
+                      top_p: sampling.topP,
+                      max_tokens: sampling.maxTokens,
+                      seed: sampling.seed,
+                      n: sampling.n
+                  }
+                : {}),
             messages
         })
     });
@@ -146,65 +170,83 @@ const streamCompletion = async (
     let content = '';
     let reasoning = '';
     let usage: { promptTokens?: number; completionTokens?: number; totalTokens?: number } | undefined;
+    let finishReason: string | undefined;
+
+    // Parse one complete SSE data line. Keeping this as a closure lets the
+    // final unterminated frame be processed after the reader closes as well.
+    const processLine = (raw: string): void => {
+        const line = raw.trim();
+        if (!line.startsWith('data:')) return;
+        const data = line.slice('data:'.length).trim();
+        if (data.length === 0 || data === '[DONE]') return;
+        const parsed = JSON.parse(data) as {
+            choices?: Array<{
+                delta?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown };
+                finish_reason?: unknown;
+            }>;
+            usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown };
+            error?: unknown;
+        };
+        // Mid-stream failure frames arrive without [DONE] and must reject the
+        // generation so the Truth/core runners can record an execution error.
+        if (parsed.error !== undefined && parsed.error !== null) {
+            const diagnostic = providerErrorDiagnostic(parsed.error);
+            throw new Error(diagnostic ?? 'Provider stream terminated');
+        }
+        const choice = parsed.choices?.[0];
+        if (typeof choice?.finish_reason === 'string') finishReason = choice.finish_reason;
+        const delta = choice?.delta;
+        if (delta) {
+            // Reasoning and answer content remain separate in the final shape,
+            // while both kinds of output drive the streaming callback.
+            const contentChunk = typeof delta.content === 'string' ? delta.content : '';
+            const reasoningChunk =
+                typeof delta.reasoning_content === 'string'
+                    ? delta.reasoning_content
+                    : typeof delta.reasoning === 'string'
+                      ? delta.reasoning
+                      : '';
+            if (contentChunk.length > 0) {
+                content += contentChunk;
+                onUpdate?.(contentChunk);
+            }
+            if (reasoningChunk.length > 0) {
+                reasoning += reasoningChunk;
+                onUpdate?.(reasoningChunk);
+            }
+        }
+        if (parsed.usage) {
+            // Merge trailers defensively: a later partial usage frame must not
+            // erase a completion count already reported by the provider.
+            usage = {
+                promptTokens:
+                    typeof parsed.usage.prompt_tokens === 'number' ? parsed.usage.prompt_tokens : usage?.promptTokens,
+                completionTokens:
+                    typeof parsed.usage.completion_tokens === 'number'
+                        ? parsed.usage.completion_tokens
+                        : usage?.completionTokens,
+                totalTokens:
+                    typeof parsed.usage.total_tokens === 'number' ? parsed.usage.total_tokens : usage?.totalTokens
+            };
+        }
+    };
+
     try {
         for (;;) {
             const { done, value } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
+            // SSE permits LF, CRLF, and CR line endings. Splitting all three
+            // also handles a CRLF pair split between two network chunks: the
+            // optional empty line produced by the second chunk is ignored.
+            const lines = buffer.split(/\r\n|\r|\n/);
             buffer = lines.pop() ?? '';
-            for (const raw of lines) {
-                const line = raw.trim();
-                // The producer emits only `data:` frames; blank
-                // separators are skipped.
-                if (!line.startsWith('data:')) continue;
-                const data = line.slice('data:'.length).trim();
-                if (data.length === 0 || data === '[DONE]') continue;
-                const parsed = JSON.parse(data) as {
-                    choices?: Array<{ delta?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } }>;
-                    usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown };
-                    error?: { message?: unknown };
-                };
-                // Mid-stream failure frames arrive without [DONE]
-                // (runtime/endpoint/provider/private/chat-completion
-                // catch-all) — reject so the runner records the error.
-                if (parsed.error) {
-                    const message = parsed.error.message;
-                    throw new Error(typeof message === 'string' && message.length > 0 ? message : 'Provider stream terminated');
-                }
-                const delta = parsed.choices?.[0]?.delta;
-                if (delta) {
-                    // Accumulate answer vs chain-of-thought independently (a
-                    // delta may legally carry both) and signal the runner on
-                    // EITHER kind — the first signal of any kind is TTFT.
-                    const contentChunk = typeof delta.content === 'string' ? delta.content : '';
-                    const reasoningChunk =
-                        typeof delta.reasoning_content === 'string'
-                            ? delta.reasoning_content
-                            : typeof delta.reasoning === 'string'
-                              ? delta.reasoning
-                              : '';
-                    if (contentChunk.length > 0) {
-                        content += contentChunk;
-                        onUpdate?.(contentChunk);
-                    }
-                    if (reasoningChunk.length > 0) {
-                        reasoning += reasoningChunk;
-                        onUpdate?.(reasoningChunk);
-                    }
-                }
-                // Final usage chunk (stream_options include_usage)
-                if (parsed.usage) {
-                    usage = {
-                        // OpenAI wire format is snake_case; the bench
-                        // usage shape is camelCase.
-                        promptTokens: typeof parsed.usage.prompt_tokens === 'number' ? parsed.usage.prompt_tokens : undefined,
-                        completionTokens: typeof parsed.usage.completion_tokens === 'number' ? parsed.usage.completion_tokens : undefined,
-                        totalTokens: typeof parsed.usage.total_tokens === 'number' ? parsed.usage.total_tokens : undefined
-                    };
-                }
-            }
+            for (const raw of lines) processLine(raw);
         }
+        // Some compatible servers omit the final newline. Flush the decoder
+        // and parse that tail instead of silently dropping the finish reason.
+        buffer += decoder.decode();
+        if (buffer.length > 0) processLine(buffer);
     } catch (reason: unknown) {
         // Abandon the body so the connection never dangles on failure
         await reader.cancel().catch(() => undefined);
@@ -216,6 +258,7 @@ const streamCompletion = async (
         // Reasoning text only when the stream actually carried some — plain
         // models keep the exact same generation shape as before
         ...(reasoning.length > 0 ? { reasoning } : {}),
+        ...(finishReason ? { finishReason } : {}),
         model,
         usage
     };
@@ -243,12 +286,22 @@ export const createHttpProvider = (
 
     return {
         model,
-        generate: async (prompt: string, onUpdate?: (chunk: string) => void, signal?: AbortSignal) =>
+        generate: async (
+            prompt: string,
+            onUpdate?: (chunk: string) => void,
+            signal?: AbortSignal,
+            sampling?: BenchGenerationOptions
+        ) =>
             // Single-prompt form: one user message wraps the prompt
-            streamCompletion(doFetch, baseUrl, model, [{ role: 'user', content: prompt }], onUpdate, signal),
-        generateConversation: async (messages, onUpdate?: (chunk: string) => void, signal?: AbortSignal) =>
+            streamCompletion(doFetch, baseUrl, model, [{ role: 'user', content: prompt }], onUpdate, signal, sampling),
+        generateConversation: async (
+            messages,
+            onUpdate?: (chunk: string) => void,
+            signal?: AbortSignal,
+            sampling?: BenchGenerationOptions
+        ) =>
             // Conversation form: the FULL accumulated history is resent every
             // call — strict continuation for per-lane prefix reuse
-            streamCompletion(doFetch, baseUrl, model, messages, onUpdate, signal)
+            streamCompletion(doFetch, baseUrl, model, messages, onUpdate, signal, sampling)
     };
 };

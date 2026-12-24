@@ -74,6 +74,8 @@ export type ModelBenchSpec = {
     // Build the BenchProvider for this model (injected by the plugin module
     // so tests can stub the transport; production passes createHttpProvider).
     createProvider: () => BenchProvider;
+    // Explicit synthetic/offline metadata for dashboard honesty labels.
+    demo?: boolean;
 };
 
 // ── Sidebar ───────────────────────────────────────────────────────────────────
@@ -153,6 +155,8 @@ export type BenchPlugin = {
     // against ANY selected model without the scenario knowing the
     // transport — the framework compiles it into the helper.
     createProvider?: () => BenchProvider;
+    // True only for the explicitly marked offline/demo fleet.
+    demo?: boolean;
 };
 
 // ── Scenario plugins ─────────────────────────────────────────────────────────

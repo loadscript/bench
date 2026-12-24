@@ -29,7 +29,7 @@
 import React, { useEffect } from 'react';
 import { useStateHook } from '@presource/react';
 import { fetchProviderModels, DEFAULT_PROVIDER_URL } from './index';
-import { BenchDashboard, type BenchDashboardStatus } from './index';
+import { BenchDashboard, type BenchDashboardProps, type BenchDashboardStatus } from './index';
 import { type BenchPluginFactory, catalogToPluginFactories, PLUGINS, BENCH_PROMPT } from './index';
 import { styledComponent } from '@presource/react';
 import { benchTheme, useBenchThemeSync } from './index';
@@ -45,7 +45,12 @@ const DEFAULT_BASE_URL = DEFAULT_PROVIDER_URL;
  * Dev shell: loads the model fleet from a user-supplied provider endpoint,
  * then renders the plugin dashboard.
  */
-export const App = () => {
+export type AppProps = {
+    /** Legacy is available to existing integration tests/consumers. */
+    dashboardVariant?: BenchDashboardProps['variant'];
+};
+
+export const App = ({ dashboardVariant = 'truth' }: AppProps) => {
     // THEME SYNC: applies the palette (default mode 'system' — follows the
     // OS prefers-color-scheme, live) for BOTH the dialog and the dashboard.
     // BenchDashboardBody calls it too; double application is idempotent.
@@ -53,6 +58,9 @@ export const App = () => {
 
     // The resolved fleet (null = no catalog loaded yet → dialog shows).
     const fleet = useStateHook<BenchPluginFactory[] | null>(null);
+    // Remount the framework host when a new catalog is explicitly loaded so
+    // its progressive plugin loader cannot retain the previous fleet.
+    const fleetRevision = React.useRef(0);
     // The text currently in the dialog's input (pre-filled with the default).
     const urlDraft = useStateHook(DEFAULT_BASE_URL);
     // Error message from the last load attempt (rendered under the input).
@@ -77,6 +85,7 @@ export const App = () => {
             if (Array.isArray(list) && list.length > 0) {
                 // Bind every model plugin to the SAME endpoint the catalog
                 // came from so chat/completions hits the right provider.
+                fleetRevision.current += 1;
                 fleet(catalogToPluginFactories(list, baseUrl));
             } else {
                 loadError('The provider returned no models — check the URL and try again.');
@@ -97,6 +106,13 @@ export const App = () => {
     if (fleet()) {
         return (
             <BenchDashboard
+                key={fleetRevision.current}
+                variant={dashboardVariant}
+                providerUrl={urlDraft()}
+                providerError={loadError()}
+                providerLoading={resolving()}
+                onProviderUrlChange={(url) => urlDraft(url)}
+                onLoadModels={() => void loadCatalog()}
                 reports={[]}
                 logs={[]}
                 status={'idle' as BenchDashboardStatus}

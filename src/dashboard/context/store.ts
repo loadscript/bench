@@ -446,6 +446,11 @@ export const useBenchDashboard = () => {
         selectPlugins: (pluginIds: string[]) => {
             bench.selectedPluginIds = [...pluginIds];
         },
+        /** Explicit Truth settings selection; even an empty selection stays empty. */
+        setPluginSelection: (pluginIds: string[]) => {
+            bench.selectedPluginIds = [...pluginIds];
+            bench.modelSelectionTouched = true;
+        },
         /** Ticks/unticks a scenario in the panel dropdown (multi-select). */
         toggleScenario: (scenarioId: string) => {
             const has = bench.selectedScenarioIds.includes(scenarioId);

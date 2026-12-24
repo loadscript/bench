@@ -49,6 +49,7 @@ configureStoryControls(meta, {
 // its run controls + settled and in-flight benchmark entries.
 export const Overview = asStory({
     args: {
+        variant: 'legacy',
         reports: sampleReports,
         entries: sampleEntries,
         logs: sampleLogs,
@@ -65,6 +66,7 @@ export const Overview = asStory({
 // partial rows), live console lines.
 export const Running = asStory({
     args: {
+        variant: 'legacy',
         reports: sampleReports.slice(1, 2), // one model already finished
         entries: [runningEntry],
         logs: runningLogs,
@@ -79,6 +81,7 @@ export const Running = asStory({
 // Pristine first launch: everything collapses to the quiet empty state.
 export const Empty = asStory({
     args: {
+        variant: 'legacy',
         reports: [],
         logs: [],
         status: 'idle'

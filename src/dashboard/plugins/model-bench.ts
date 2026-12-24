@@ -40,6 +40,8 @@ export type ModelBenchOptions = {
     // offline demo fleet (demo-catalog.ts) injects createDemoTransport here
     // so stories/tests run a full benchmark without touching the network.
     createProvider?: ModelBenchSpec['createProvider'];
+    // Explicitly identifies synthetic/offline providers in dashboard UI.
+    demo?: boolean;
 };
 
 /**
@@ -67,7 +69,8 @@ export function createModelBenchPlugin(model: ProviderModel, options: ModelBench
         baseUrl: options.baseUrl ?? DEFAULT_PROVIDER_URL,
         // Bind the HTTP provider to THIS model id on the provider service
         // (options.createProvider lets tests/dev swap in a stub transport).
-        createProvider: options.createProvider ?? (() => createHttpProvider(model.id, { baseUrl: options.baseUrl }))
+        createProvider: options.createProvider ?? (() => createHttpProvider(model.id, { baseUrl: options.baseUrl })),
+        ...(options.demo === true ? { demo: true } : {})
     };
     return (bench: BenchFramework) => bench.createModelBench(spec);
 }

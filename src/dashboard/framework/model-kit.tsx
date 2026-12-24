@@ -477,7 +477,10 @@ export function createModelBench(spec: ModelBenchSpec): BenchPlugin {
         // (HTTP transport bound to the catalog base URL, or an injected
         // demo/stub transport) per launch. Without it the model cannot be
         // benchmarked.
-        createProvider: spec.createProvider
+        createProvider: spec.createProvider,
+        // Preserve explicit demo metadata for the Truth dashboard label without
+        // changing the shape of real catalog plugins.
+        ...(spec.demo === true ? { demo: true } : {})
     });
 }
 
