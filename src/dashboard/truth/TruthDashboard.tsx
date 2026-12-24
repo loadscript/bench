@@ -13,6 +13,7 @@ import {
     type TruthTaskResult,
     type TruthTokenSource,
 } from '../../truth/runner';
+import { AGENTIC_BENCHMARK_NAME } from '../../truth/branding';
 import { TRUTH_SUITE, TRUTH_TASKS } from '../../truth/tasks';
 import type { TruthSuiteMetadata, TruthTask } from '../../truth/types';
 import { useBenchDashboard } from '../context';
@@ -455,8 +456,8 @@ export function TruthDashboard({
 
     const boardModels: TruthModelView[] = activePlugins.map((plugin, index) => {
         const state = modelStates[plugin.id] ?? emptyModelState();
-        // Build cells directly from loaded tasks and stable string IDs. No
-        // fixed 200-position array or numeric task lookup is involved.
+        // Build cells directly from loaded tasks and stable string IDs using a
+        // dynamic task-ID map; numeric task lookup is not involved.
         const cells = Object.create(null) as Record<string, TruthCellState>;
         for (const task of catalog.tasks) cells[task.id] = 'pending';
         for (const result of Object.values(state.results)) {
@@ -533,7 +534,7 @@ export function TruthDashboard({
     // which the selection store notifies subscribers.
     const visibleRunStatus: TruthRunnerStatus = activePlugins.length === 0 ? 'idle' : runStatus;
     const demoFleet = activePlugins.some((plugin) => plugin.demo === true);
-    const suiteName = resolvedSuite.name?.trim() || 'Discovered plugin suite';
+    const suiteName = resolvedSuite.name?.trim() || AGENTIC_BENCHMARK_NAME;
     const categoryNoun = catalog.categories.length === 1 ? 'category' : 'categories';
     const questionNoun = catalog.tasks.length === 1 ? 'question' : 'questions';
     const suiteSummary = `Discovered plugin suite · ${catalog.tasks.length} ${questionNoun} · ${catalog.categories.length} ${categoryNoun}`;
@@ -619,7 +620,9 @@ export function TruthDashboard({
             {resultSelection && selectedPlugin && selectedTask ? (
                 <TruthResultDialog
                     task={selectedTask}
+                    modelId={resultSelection.modelId}
                     modelLabel={pluginBinding(selectedPlugin)?.label ?? selectedPlugin.name}
+                    suite={resolvedSuite}
                     state={selectedState}
                     result={selectedResult}
                     streamedOutput={selectedModelState?.streamed[String(selectedTask.id)]}

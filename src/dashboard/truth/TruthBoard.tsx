@@ -1,4 +1,4 @@
-// dashboard/truth/TruthBoard.tsx — pure React presentation for Truth Benchmark.
+// dashboard/truth/TruthBoard.tsx — pure React presentation for Agentic Benchmark.
 //
 // The board renders the injected plugin catalog, not a generated-suite range.
 // A single normalized catalog drives the header, progress tracks, comparison,
@@ -7,6 +7,7 @@ import React from 'react';
 import { isNumber, isString } from '@presource/core';
 import { styledComponent } from '@presource/react';
 import { buildTruthCatalog, type TruthTaskInput } from './catalog';
+import { AGENTIC_BENCHMARK_NAME } from '../../truth/branding';
 import { TRUTH_SUITE } from '../../truth/tasks';
 import { formatElapsedMs } from './format';
 import {
@@ -354,26 +355,6 @@ const ResultCell = styledComponent('button', {
     lineHeight: 1,
     cursor: 'pointer',
 });
-const DifficultyStrip = styledComponent('div', {
-    display: 'flex',
-    gap: 8,
-    width: '100%',
-    marginTop: 14,
-});
-const DifficultySegment = styledComponent<{ count: number }>('div', {
-    flex: ({ count }) => String(Math.max(1, count)),
-    minWidth: 0,
-    height: 28,
-    padding: '4px 6px',
-    boxSizing: 'border-box',
-    border: '1px solid #2b383e',
-    borderRadius: 4,
-    background: '#111a20',
-    color: '#a7b5bc',
-    fontSize: 11,
-    lineHeight: 1.15,
-    overflow: 'hidden',
-});
 const RecentList = styledComponent('div', {
     display: 'flex',
     alignItems: 'center',
@@ -601,23 +582,6 @@ const formatAccuracy = (correctCount: number, total: number): string => {
 const formatOrdinal = (ordinal: number): string => String(Math.max(0, Math.trunc(ordinal))).padStart(3, '0');
 const categoryDomId = (id: string): string => encodeURIComponent(id);
 
-const difficultyBreakdown = (category: TruthCategoryView): Array<{ label: string; count: number }> => {
-    const counts = new Map<string, number>();
-    for (const task of category.tasks) {
-        const label = task.difficulty?.trim();
-        if (!label) continue;
-        counts.set(label, (counts.get(label) ?? 0) + 1);
-    }
-    const priority = new Map(['Easy', 'Medium', 'Hard'].map((label, index) => [label, index]));
-    return [...counts.entries()]
-        .map(([label, count]) => ({ label, count }))
-        .sort(
-            (left, right) =>
-                (priority.get(left.label) ?? 100) - (priority.get(right.label) ?? 100) ||
-                left.label.localeCompare(right.label),
-        );
-};
-
 // ── Inline SVG icons ─────────────────────────────────────────────────────────
 const CheckIcon = () => (
     <svg viewBox="0 0 12 12" width="9" height="9" fill="none" aria-hidden="true">
@@ -754,31 +718,6 @@ const SuiteProgress = ({
     </ProgressSummary>
 );
 
-const DifficultyBreakdown = ({ category }: { category: TruthCategoryView }) => {
-    const difficulties = difficultyBreakdown(category);
-    if (difficulties.length === 0) return null;
-    return (
-        <DifficultyStrip
-            className="truth-difficulty-strip"
-            aria-label={`${category.title} difficulty counts`}
-        >
-            {difficulties.map((difficulty) => (
-                <DifficultySegment
-                    key={difficulty.label}
-                    count={difficulty.count}
-                    className={`truth-difficulty-segment truth-difficulty-segment--${difficulty.label.toLowerCase()}`}
-                    data-cell-count={difficulty.count}
-                    data-difficulty={difficulty.label}
-                    aria-label={`${difficulty.label}: ${difficulty.count} questions`}
-                    title={`${difficulty.label}: ${difficulty.count} questions`}
-                >
-                    <span>{`${difficulty.label} ${difficulty.count}`}</span>
-                </DifficultySegment>
-            ))}
-        </DifficultyStrip>
-    );
-};
-
 const CategoryResults = ({
     catalog,
     category,
@@ -807,15 +746,11 @@ const CategoryResults = ({
                 <h3 id={`truth-category-heading-${categoryDomId(category.id)}`} className="truth-category-heading">
                     {category.title}
                 </h3>
-                {category.section && category.section !== category.title ? (
-                    <span className="truth-category-section">{category.section}</span>
-                ) : null}
             </div>
             <span className="truth-category-count" aria-label={`${category.tasks.length} questions`}>
                 {category.tasks.length}
             </span>
         </div>
-        <DifficultyBreakdown category={category} />
         <CategoryRows className="truth-category-rows">
             {models.length === 0 ? (
                 <div className="truth-category-empty">No model results</div>
@@ -1227,7 +1162,7 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                 >
                     <HeaderIdentity className="truth-header-identity">
                         <BrandMark className="truth-brand-mark"><BrandLogo /></BrandMark>
-                        <BrandTitle>Truth Benchmark</BrandTitle>
+                        <BrandTitle>{AGENTIC_BENCHMARK_NAME}</BrandTitle>
                         <HeaderDivider className="truth-header-divider" aria-hidden="true" />
                         <HeaderSubtitle className="truth-header-subtitle">{headerSubtitle}</HeaderSubtitle>
                     </HeaderIdentity>
@@ -1279,15 +1214,14 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                 <TaskHeader className="truth-task-header">
                     <Breadcrumb className="truth-breadcrumb" aria-label="Breadcrumb">
                         {activeTask
-                            ? `${activeTask.categoryTitle ?? activeTask.category} / ${activeTask.section ?? activeTask.sectionLabel ?? 'Suite'} / #${activeTask.id}`
-                            : 'Benchmark / Suite / —'}
+                            ? `${activeTask.categoryTitle ?? activeTask.category} / #${activeTask.id}`
+                            : `${AGENTIC_BENCHMARK_NAME} / —`}
                     </Breadcrumb>
                     <TaskTitle className="truth-task-title">
                         {activeTask?.title ?? (emptySuite ? 'No questions discovered' : 'No active task')}
                     </TaskTitle>
                     {activeTask ? (
                         <div className="truth-task-meta">
-                            {activeTask.difficulty ? <span className="truth-difficulty-badge">{activeTask.difficulty}</span> : null}
                             <span>{`Question ${displayOrdinal} of ${total}`}</span>
                         </div>
                     ) : null}

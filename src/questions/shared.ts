@@ -53,6 +53,15 @@ export const defineQuestionCategory = <T extends TruthCategoryPlugin>(plugin: T)
 export const defineQuestions = <T extends readonly TruthQuestionDefinition[]>(questions: T): T => questions;
 export const exactAnswerGrader = (answer: unknown) => ({ type: 'exact' as const, answer });
 
+// Opt in only for known-answer programs that print multiple lines. The grader
+// canonicalizes line endings and the documented literal \\n escape without
+// collapsing any other whitespace or changing ordinary exact-answer grading.
+export const exactMultilineAnswerGrader = (answer: unknown) => ({
+    ...exactAnswerGrader(answer),
+    normalize: 'trim' as const,
+    normalizeMultiline: true as const,
+});
+
 export const mathQuestions = (): TruthQuestionDefinition[] =>
     MATH_TASK_SPECS.map((spec) => ({
         id: questionId('math', spec.title),

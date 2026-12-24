@@ -19,6 +19,24 @@ const mathTask = (id: string | number): TruthMathTask => ({
     grader: { type: 'math', answer: 4 }
 });
 
+const oneShotArtifacts = (
+    prompt: string,
+    response: string,
+    promptTokens: number,
+    totalTokens: number,
+) => ({
+    promptTokens,
+    totalTokens,
+    transcript: [
+        { role: 'user', content: prompt },
+        { role: 'assistant', content: response },
+    ],
+    turns: [],
+    turnDurationsMs: [],
+    toolTrace: [],
+    toolCalls: [],
+});
+
 const providerWithGenerate = (
     generate: BenchProvider['generate']
 ): BenchProvider => ({ model: 'test/model', generate });
@@ -74,6 +92,7 @@ describe('TruthSuiteRunner', () => {
                 reasoning: '12345678',
                 gradeDetail: 'The final boxed integer 4 matches.',
                 completionTokens: 5,
+                ...oneShotArtifacts('Return four for task 1.', '\\boxed{4}', 6, 11),
                 tokenSource: 'estimate',
                 durationMs: 0,
                 finishReason: 'stop'
@@ -86,6 +105,7 @@ describe('TruthSuiteRunner', () => {
                 reasoning: '12345678',
                 gradeDetail: 'The final boxed integer 4 matches.',
                 completionTokens: 5,
+                ...oneShotArtifacts('Return four for task 2.', '\\boxed{4}', 6, 11),
                 tokenSource: 'estimate',
                 durationMs: 0,
                 finishReason: 'stop'
@@ -147,6 +167,12 @@ describe('TruthSuiteRunner', () => {
                 response: '```js\nfunction double(value) { return value * 2; }\n```',
                 gradeDetail: 'All 1 grader-only functional test(s) passed for double.',
                 completionTokens: 4,
+                ...oneShotArtifacts(
+                    codingTask.prompt,
+                    '```js\nfunction double(value) { return value * 2; }\n```',
+                    11,
+                    15,
+                ),
                 tokenSource: 'provider',
                 durationMs: 0,
                 finishReason: 'stop'
@@ -180,6 +206,7 @@ describe('TruthSuiteRunner', () => {
                 response: '\\boxed{4}',
                 gradeDetail: 'Generation reached the token limit; the response was not graded.',
                 completionTokens: 12,
+                ...oneShotArtifacts('Return four for task 1.', '\\boxed{4}', 6, 18),
                 tokenSource: 'provider',
                 durationMs: 0,
                 finishReason: 'length'
@@ -222,6 +249,7 @@ describe('TruthSuiteRunner', () => {
             response: '\\boxed{4}',
             gradeDetail: 'The final boxed integer 4 matches.',
             completionTokens: 2,
+            ...oneShotArtifacts('Return four for task 2.', '\\boxed{4}', 6, 8),
             tokenSource: 'provider',
             durationMs: 0,
             finishReason: 'stop'

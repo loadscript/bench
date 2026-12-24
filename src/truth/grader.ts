@@ -13,6 +13,11 @@ import type {
 const errorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : String(error);
 
+// Canonicalize only the two line-separator representations used by the
+// known-answer prompts. Other whitespace and line content remain significant.
+const canonicalizeMultilineAnswer = (value: string): string =>
+    value.replace(/\r\n?/g, '\n').replace(/\\n/g, '\n');
+
 const fallbackContext = (
     task: TruthTask,
     response: string,
@@ -94,13 +99,20 @@ export async function gradeTruthTask(
                 return result;
             };
             const actualText = grader.normalize === 'none' ? response : response.trim();
-            let actual: unknown = normalize(actualText);
+            // Multiline canonicalization is opt-in and only applies when the
+            // expected answer itself contains a line separator. This preserves
+            // strict exact grading for every unrelated exact grader.
+            const multilineAnswer = grader.normalizeMultiline === true
+                && typeof expected === 'string'
+                && (expected.includes('\n') || expected.includes('\\n'));
+            const actualInput = multilineAnswer ? canonicalizeMultilineAnswer(actualText) : actualText;
+            let actual: unknown = normalize(actualInput);
             // Exact graders also accept JSON numbers, booleans, arrays, and
             // objects without coercing a numeric answer to display text.
             if (typeof expected !== 'string') {
                 try { actual = normalize(JSON.parse(actualText)); } catch { /* retain text for a useful mismatch */ }
             }
-            const wanted = normalize(expected);
+            const wanted = normalize(multilineAnswer ? canonicalizeMultilineAnswer(expected) : expected);
             const matches = typeof wanted === 'string' && typeof actual === 'string'
                 ? actual === wanted
                 : truthDeepEqual(actual, wanted);

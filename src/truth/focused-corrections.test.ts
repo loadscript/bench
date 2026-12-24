@@ -170,7 +170,7 @@ describe('focused independent-review corrections', () => {
     it('rejects an initial wrong call even when a retry has the expected call', async () => {
         const task = taskById('tool-usage-simulated-weather-lookup');
         const trace = [
-            traceEntry('weather', { city: 'London' }, { city: 'London', temperatureC: 21 }, 1),
+            traceEntry('weather', { city: 'London' }, { city: 'London', temperatureC: 14 }, 1),
             traceEntry('weather', { city: 'Paris' }, { city: 'Paris', temperatureC: 21 }, 2),
         ];
         const result = await gradeTruthTask(
@@ -194,7 +194,7 @@ describe('focused independent-review corrections', () => {
             state: 'incorrect',
             response: 'Paris: 21 °C.',
             gradeDetail: 'Expected exactly 1 simulated tool call(s): weather arguments {"city":"Paris"} → result {"city":"Paris","temperatureC":21}. Received 1 call(s).',
-            toolTrace: [traceEntry('weather', { city: 'London' }, { city: 'London', temperatureC: 21 })],
+            toolTrace: [traceEntry('weather', { city: 'London' }, { city: 'London', temperatureC: 14 })],
         });
 
         const add = await runResponses(taskById('tool-usage-scripted-arithmetic-follow-up'), [
@@ -291,9 +291,23 @@ describe('focused independent-review corrections', () => {
             });
         }
         const nonNative = TRUTH_TASKS.filter((task) => ['python', 'rust', 'java'].includes(task.category));
-        expect(nonNative.map((task) => task.grader.type)).toEqual([
-            'exact', 'exact', 'exact', 'exact', 'exact', 'exact', 'exact',
-        ]);
+        // Corpus expansion may add tasks, but every non-native task must retain
+        // exact known-answer grading and each language must have the full floor.
+        expect(nonNative.map((task) => task.grader.type)).toEqual(
+            nonNative.map(() => 'exact'),
+        );
+        for (const category of ['python', 'rust', 'java']) {
+            const categoryTasks = nonNative.filter((task) => task.category === category);
+            expect(categoryTasks.length).toBeGreaterThanOrEqual(30);
+            expect(categoryTasks.map((task) => task.grader.type)).toEqual(
+                categoryTasks.map(() => 'exact'),
+            );
+        }
+        expect(nonNative.map((task) => task.id)).toEqual(expect.arrayContaining([
+            'python-double-output', 'python-greet-output', 'python-total-output',
+            'rust-double-output', 'rust-greet-output',
+            'java-double-output', 'java-greet-output',
+        ]));
     });
 
     it('rejects malformed category plugins, unknown graders, and mixed named exports', () => {
@@ -329,29 +343,56 @@ describe('focused independent-review corrections', () => {
     });
 
     it('keeps coding lookup bound to the real Coding plugin', () => {
-        expect(getTruthTasks('coding').map((task) => task.id)).toEqual([
+        // Both public lookup adapters must return the same complete dynamic
+        // Coding list while retaining the original two explicit task IDs.
+        const codingTasks = getTruthTasks('coding');
+        const codingIds = codingTasks.map((task) => task.id);
+        expect(codingIds).toEqual(expect.arrayContaining([
             'coding-tool-add', 'coding-design-review',
-        ]);
-        expect(getQuestionTasks('coding').map((task) => task.id)).toEqual([
-            'coding-tool-add', 'coding-design-review',
-        ]);
+        ]));
+        expect(codingTasks.length).toBeGreaterThanOrEqual(30);
+        expect(codingTasks.map((task) => task.category)).toEqual(
+            codingTasks.map(() => 'coding'),
+        );
+        expect(getQuestionTasks('coding').map((task) => task.id)).toEqual(codingIds);
+        expect(getQuestionTasks('coding')).toHaveLength(codingTasks.length);
         expect(getTruthTasks('javascript')).toHaveLength(50);
         expect(truthCategoryMetadata('coding').id).toBe('coding');
         expect(getTruthTasks('instruction')).toEqual([]);
     });
 
     it('keeps explicit Tool Usage and non-native IDs stable when questions are reordered', () => {
-        for (const [category, expected] of [
-            ['tool-usage', ['tool-usage-scripted-arithmetic-follow-up', 'tool-usage-simulated-weather-lookup']],
-            ['python', ['python-total-output', 'python-greet-output', 'python-double-output']],
-        ] as const) {
+        const knownIdsByCategory = {
+            'tool-usage': [
+                'tool-usage-scripted-arithmetic-follow-up',
+                'tool-usage-simulated-weather-lookup',
+            ],
+            python: ['python-total-output', 'python-greet-output', 'python-double-output'],
+        };
+        for (const category of ['tool-usage', 'python'] as const) {
             const plugin = TRUTH_QUESTION_PLUGINS.find((candidate) => candidate.id === category);
             if (!plugin) throw new Error(`Missing ${category} plugin`);
+            const knownIds = knownIdsByCategory[category];
+            // These categories require explicit stable IDs. Reverse the source
+            // list and derive the complete expected sequence without a short
+            // hard-coded array that would reject later corpus additions.
+            const reversedQuestions = [...plugin.questions].reverse();
+            const expectedIds = reversedQuestions.map((question, index) => {
+                if (question.id === undefined) {
+                    throw new Error(`Missing explicit ${category} ID at reversed position ${index + 1}`);
+                }
+                return String(question.id);
+            });
             const suite = createTruthSuiteFromPlugins([{
                 ...plugin,
-                questions: [...plugin.questions].reverse(),
+                questions: reversedQuestions,
             }]);
-            expect(suite.tasks.map((task) => task.id)).toEqual(expected);
+            const reversedIds = suite.tasks.map((task) => task.id);
+            expect(reversedIds).toEqual(expectedIds);
+            expect(reversedIds).toEqual(expect.arrayContaining(knownIds));
+            expect(reversedIds).toHaveLength(plugin.questions.length);
+            expect(reversedIds.length).toBeGreaterThanOrEqual(30);
+            expect(reversedIds.every((id) => typeof id === 'string' && id.length > 0)).toBe(true);
         }
     });
 

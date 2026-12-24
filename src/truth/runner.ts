@@ -1,6 +1,7 @@
 // truth/runner.ts — cancellable one-shot and full-history conversation execution.
 // Models run concurrently, questions run sequentially per model, and every
 // multi-turn request receives the complete accumulated message history.
+import { AGENTIC_BENCHMARK_NAME } from './branding';
 import { gradeTruthTask } from './grader';
 import { codeDiagnosticValue } from './code-runtime';
 import { TRUTH_TASKS } from './tasks';
@@ -432,7 +433,7 @@ export class TruthSuiteRunner {
 
     async run(options: TruthRunnerRunOptions): Promise<void> {
         if (this.active) throw new Error('A Truth suite run is already in progress.');
-        if (options.models.length === 0) throw new Error('Select at least one model before running Truth Benchmark.');
+        if (options.models.length === 0) throw new Error(`Select at least one model before running ${AGENTIC_BENCHMARK_NAME}.`);
         const tasks = options.tasks ?? TRUTH_TASKS;
         if (tasks.length === 0) throw new Error('The Truth task suite is empty.');
 
@@ -571,14 +572,37 @@ export class TruthSuiteRunner {
         const reportedTokens = providerCompletionTokens(generation?.usage?.completionTokens);
         const completionTokens = reportedTokens ?? estimateCompletionTokens(content, reasoning);
         const tokenSource: TruthTokenSource = reportedTokens === undefined ? 'estimate' : 'provider';
+        // Preserve prompt/total usage on successful, limit, and empty responses;
+        // previously these fields existed only on the one-shot grader-error path.
+        const promptTokens = providerPromptTokens(generation?.usage?.promptTokens)
+            ?? Math.ceil(task.prompt.length / 4);
+        const totalTokens = providerTotalTokens(generation?.usage?.totalTokens)
+            ?? completionTokens + promptTokens;
+        // One-shot success previously retained only the final response. Snapshot
+        // the same grading artifacts used for conversation results so audit
+        // export can verify the complete prompt/answer exchange.
+        const transcript: TruthTranscriptMessage[] = [
+            { role: 'user', content: task.prompt },
+            { role: 'assistant', content },
+        ];
+        const toolTrace: TruthToolTraceEntry[] = [];
+        const toolCalls: TruthToolTraceEntry[] = [];
+        const turns: TruthTurnResult[] = [];
         const base = {
             modelId: model.id,
             taskId,
             response: content,
             ...(reasoning ? { reasoning } : {}),
             completionTokens,
+            promptTokens,
+            totalTokens,
             tokenSource,
             ...(finishReason ? { finishReason } : {}),
+            transcript: transcript.map((message) => ({ ...message })),
+            turns: [...turns],
+            turnDurationsMs: turns.map((turn) => turn.durationMs),
+            toolTrace: [...toolTrace],
+            toolCalls: [...toolCalls],
         };
         const isLimit = isLimitReason(finishReason);
         if (isLimit) {
@@ -598,13 +622,6 @@ export class TruthSuiteRunner {
             };
         }
 
-        const transcript: TruthTranscriptMessage[] = [
-            { role: 'user', content: task.prompt },
-            { role: 'assistant', content },
-        ];
-        const toolTrace: TruthToolTraceEntry[] = [];
-        const toolCalls: TruthToolTraceEntry[] = [];
-        const turns: TruthTurnResult[] = [];
         const gradingContext: TruthGradingContext = {
             task,
             response: content,
@@ -630,15 +647,9 @@ export class TruthSuiteRunner {
             // Return that generation instead of the runModel fallback, which
             // only knows about streamed chunks and their estimates.
             if (!context.isCurrent()) return undefined;
-            const promptTokens = providerPromptTokens(generation?.usage?.promptTokens)
-                ?? Math.ceil(task.prompt.length / 4);
-            const totalTokens = providerTotalTokens(generation?.usage?.totalTokens)
-                ?? completionTokens + promptTokens;
             return {
                 ...base,
                 state: 'error',
-                promptTokens,
-                totalTokens,
                 // Include the same artifact shape as conversation finalization,
                 // while preserving the one-shot grading context exactly.
                 durationMs: Math.max(0, context.clock() - startedAt),

@@ -1,4 +1,4 @@
-/* dashboard/truth/truth-board.css — compact Truth Benchmark visual system. */
+/* dashboard/truth/truth-board.css — compact Agentic Benchmark visual system. */
 .truth-board,
 .truth-board *,
 .truth-board *::before,
@@ -127,18 +127,6 @@
     gap: 9px;
     color: #7f9099;
     font-size: 11px;
-}
-
-.truth-difficulty-badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 20px;
-    padding: 2px 7px;
-    border: 1px solid #3a464b;
-    border-radius: 5px;
-    color: #b5c2c7;
-    font-size: 10px;
-    font-weight: 600;
 }
 
 .truth-breadcrumb-current {
@@ -457,14 +445,6 @@
     letter-spacing: -0.01em;
 }
 
-.truth-category-section {
-    display: block;
-    margin-top: 4px;
-    color: #71818a;
-    font-size: 10px;
-    line-height: 1.3;
-}
-
 .truth-category-range {
     color: #81939b;
     font-family: 'SFMono-Regular', Consolas, monospace;
@@ -483,40 +463,6 @@
     font-family: 'SFMono-Regular', Consolas, monospace;
     font-size: 11px;
     line-height: 1.2;
-}
-
-.truth-difficulty-strip {
-    align-items: stretch;
-}
-
-.truth-difficulty-segment {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 3px;
-    background-image: repeating-linear-gradient(90deg, transparent 0, transparent 7px, rgba(133, 155, 164, 0.13) 7px, rgba(133, 155, 164, 0.13) 8px);
-}
-
-.truth-difficulty-segment--easy {
-    border-color: #285c52;
-    color: #8ff5df;
-}
-
-.truth-difficulty-segment--medium {
-    border-color: #6b5730;
-    color: #fbbf24;
-}
-
-.truth-difficulty-segment--hard {
-    border-color: #6b3940;
-    color: #fb7185;
-}
-
-.truth-difficulty-count {
-    flex-shrink: 0;
-    font-family: 'SFMono-Regular', Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.72;
 }
 
 .truth-category-empty {

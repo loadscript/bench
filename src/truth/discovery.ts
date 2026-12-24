@@ -1,4 +1,5 @@
 import { isNumber, isObject, isString } from '@presource/core';
+import { AGENTIC_BENCHMARK_NAME } from './branding';
 import { validateTruthTaskCollection } from './validate-core';
 import type {
     TruthCategoryMetadata,
@@ -296,12 +297,12 @@ export function createTruthSuiteFromPlugins(
             ordinal: index + 1,
         }));
     return {
-        name: 'Plugin-discovered Truth-inspired question suite',
+        name: AGENTIC_BENCHMARK_NAME,
         taskCount: tasks.length,
         questionCount: tasks.length,
         tasks,
         categories,
-        provenance: 'Original deterministic plugin-authored questions; no upstream benchmark rows are copied. Science items are not GPQA rows or GPQA-level. Tool responses are local simulations. JavaScript executes locally; TypeScript uses its JavaScript-compatible subset. Python, Rust, and Java seed questions use exact known-answer code-comprehension grading and are not executed; their function-authoring tasks require a real plugin evaluator.',
+        provenance: 'Original deterministic plugin-authored questions; no upstream benchmark rows are copied. Science items are not GPQA rows or GPQA-level. JavaScript executes locally; TypeScript uses its JavaScript-compatible subset. Python, Rust, and Java seed questions use exact known-answer code-comprehension grading and are not executed; their function-authoring tasks require a real plugin evaluator.',
         officialTruth200: false,
         liveCodeBenchCompatible: false,
         comparableScores: false,
@@ -423,7 +424,16 @@ export function discoverTruthSuite(
 
     const normalized = normalizeQuestionPlugins(plugins, pluginPaths);
     const suite = createTruthSuiteFromPlugins(normalized);
-    return { plugins: normalized, suite };
+    // Discovery sorts categories by display order, so resolve source paths by
+    // stable category ID rather than by the original glob traversal position.
+    const sourcePathByCategory = new Map(
+        plugins.map((plugin, index) => [plugin.id, pluginPaths[index]] as const),
+    );
+    const categories = suite.categories.map((category) => {
+        const sourcePath = sourcePathByCategory.get(category.id);
+        return sourcePath ? { ...category, sourcePath } : category;
+    });
+    return { plugins: normalized, suite: { ...suite, categories } };
 }
 
 /** Convenience alias for integrations that only need the discovered suite. */

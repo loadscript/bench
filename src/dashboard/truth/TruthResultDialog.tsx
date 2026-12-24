@@ -2,11 +2,12 @@
 import React from 'react';
 import { isNumber, isString } from '@presource/core';
 import { styledComponent } from '@presource/react';
-import type { TruthTask } from '../../truth/types';
+import type { TruthSuiteMetadata, TruthTask } from '../../truth/types';
 import type { TruthTaskResult } from '../../truth/runner';
 import type { TruthCellState } from './types';
 import { TruthModal } from './TruthModal';
 import { formatElapsedMs } from './format';
+import { serializeTruthAudit } from './audit';
 
 const Body = styledComponent('div', {
     display: 'flex',
@@ -27,6 +28,31 @@ const MetaItem = styledComponent('span', {
     border: '1px solid #2d3b42',
     borderRadius: 5,
     background: '#0d1419',
+});
+const AuditActions = styledComponent('div', {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+    minWidth: 0,
+});
+const CopyAuditButton = styledComponent('button', {
+    appearance: 'none',
+    padding: '7px 11px',
+    border: '1px solid #4d716d',
+    borderRadius: 7,
+    background: '#173b38',
+    color: '#b8f5e8',
+    fontFamily: 'inherit',
+    fontSize: 12,
+    fontWeight: 700,
+    cursor: 'pointer',
+}) as unknown as React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>>;
+const CopyStatus = styledComponent('span', {
+    color: '#a9bbc2',
+    fontSize: 12,
+    lineHeight: 1.45,
+    overflowWrap: 'anywhere',
 });
 const Section = styledComponent('section', {
     display: 'flex',
@@ -293,8 +319,12 @@ const turnDurationsFor = (result: TruthTaskResult | undefined): Array<{ turn: nu
 export interface TruthResultDialogProps {
     task: TruthTask;
     modelLabel: string;
+    /** Selected plugin ID; the completed result remains the fallback source. */
+    modelId?: string;
     state: TruthCellState;
     result?: TruthTaskResult;
+    /** Dynamic metadata used to locate the selected task's source plugin. */
+    suite?: TruthSuiteMetadata;
     streamedOutput?: string;
     onClose: () => void;
 }
@@ -303,11 +333,47 @@ export interface TruthResultDialogProps {
 export function TruthResultDialog({
     task,
     modelLabel,
+    modelId,
     state,
     result,
+    suite,
     streamedOutput,
     onClose,
 }: TruthResultDialogProps) {
+    const [copyStatus, setCopyStatus] = React.useState<'idle' | 'copied' | 'error'>('idle');
+    const copyOperationRef = React.useRef(0);
+
+    // A reused dialog must not carry copied/error feedback into another cell.
+    React.useEffect(() => {
+        copyOperationRef.current += 1;
+        setCopyStatus('idle');
+        return () => {
+            copyOperationRef.current += 1;
+        };
+    }, [task.id, modelId, result]);
+
+    const copyAudit = async () => {
+        if (!result) {
+            setCopyStatus('error');
+            return;
+        }
+        const operation = ++copyOperationRef.current;
+        setCopyStatus('idle');
+        try {
+            // Serialize the selected source task/result, never truncated DOM text.
+            const auditJson = serializeTruthAudit({ task, modelId, modelLabel, state, result, suite });
+            const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+            if (!clipboard || typeof clipboard.writeText !== 'function') {
+                throw new Error('Clipboard API is unavailable.');
+            }
+            await clipboard.writeText(auditJson);
+            if (copyOperationRef.current === operation) setCopyStatus('copied');
+        } catch {
+            // Clipboard denial keeps the dialog open and never claims success.
+            if (copyOperationRef.current === operation) setCopyStatus('error');
+        }
+    };
+
     const output = result?.response ?? streamedOutput ?? '';
     const completionTokens = result?.completionTokens;
     const tokenLabel =
@@ -328,10 +394,19 @@ export function TruthResultDialog({
               return role !== 'tool' && !serializedToolResult;
           })
         : transcript;
+    // One-shot results now retain their two-message grading transcript. Keep
+    // the established prompt + Output presentation instead of duplicating it
+    // as a Transcript section; multi-turn histories remain fully visible.
+    const oneShotTranscript =
+        visibleTranscript.length === 2 &&
+        visibleTranscript[0]?.role.toLowerCase() === 'user' &&
+        visibleTranscript[1]?.role.toLowerCase() === 'assistant' &&
+        (result?.turns?.length ?? 0) === 0;
     // Avoid printing the same final assistant turn twice when a transcript is
     // available; one-shot and partial outputs still get their own section.
     const showStandaloneOutput =
         visibleTranscript.length === 0 ||
+        oneShotTranscript ||
         !visibleTranscript.some((entry) => entry.role.toLowerCase() === 'assistant' && entry.content === output);
 
     return (
@@ -343,11 +418,29 @@ export function TruthResultDialog({
         >
             <Body>
                 <Meta>
-                    <MetaItem>{`${task.sectionLabel ?? task.category} / ${task.category}`}</MetaItem>
-                    {task.difficulty ? <MetaItem>{`${task.difficulty} difficulty`}</MetaItem> : null}
                     <MetaItem>{modelLabel}</MetaItem>
                     <MetaItem>{stateLabels[state]}</MetaItem>
                 </Meta>
+
+                <AuditActions>
+                    <CopyAuditButton
+                        type="button"
+                        data-testid="truth-copy-audit"
+                        disabled={!result}
+                        title={result ? undefined : 'Complete a question to copy its audit JSON.'}
+                        onClick={() => void copyAudit()}
+                    >
+                        Copy audit JSON
+                    </CopyAuditButton>
+                    {copyStatus !== 'idle' ? (
+                        <CopyStatus
+                            role={copyStatus === 'error' ? 'alert' : 'status'}
+                            data-testid="truth-copy-status"
+                        >
+                            {copyStatus === 'copied' ? 'Copied' : 'Copy failed'}
+                        </CopyStatus>
+                    ) : null}
+                </AuditActions>
 
                 <Section>
                     <Label>Prompt</Label>
@@ -361,7 +454,7 @@ export function TruthResultDialog({
                     </Section>
                 ) : null}
 
-                {visibleTranscript.length > 0 ? (
+                {visibleTranscript.length > 0 && !oneShotTranscript ? (
                     <Section aria-label="Transcript">
                         <Label>Transcript</Label>
                         <TranscriptList data-testid="truth-transcript">

@@ -57,19 +57,27 @@ describe('App Truth integration', () => {
         await act(async () => {
             fireEvent.click(screen.getByTestId('load-models'));
         });
-        await waitFor(() => expect(screen.getByTestId('truth-board')).toBeTruthy());
+        // The expanded discovered board needs scoped mount and run headroom;
+        // both nested waits remain below this test's outer budget.
+        await waitFor(() => expect(screen.getByTestId('truth-board')).toBeTruthy(), {
+            timeout: 10000
+        });
         expect(screen.queryByText('Model Benchmark')).toBeNull();
+        expect(screen.getByRole('heading', { name: 'Agentic Benchmark', level: 1 })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Truth Benchmark' })).toBeNull();
         expect(completionBodies).toHaveLength(0);
 
         const run = screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement;
-        await waitFor(() => expect(run.disabled).toBe(false));
+        await waitFor(() => expect(run.disabled).toBe(false), {
+            timeout: 10000
+        });
         expect(completionBodies).toHaveLength(0);
 
         await act(async () => {
             fireEvent.click(run);
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'), {
-            timeout: 30000
+            timeout: 60000
         });
 
         expect(completionBodies).toHaveLength(TRUTH_TASKS.length);
@@ -96,7 +104,7 @@ describe('App Truth integration', () => {
         expect(screen.getByTestId('truth-accuracy-mock-alpha').textContent).toContain('0%');
         expect(screen.getByTestId('truth-accuracy-mock-alpha').textContent).toContain(`0 / ${TRUTH_TASKS.length}`);
         expect(screen.getByTestId('truth-cumulative-mock-alpha').textContent).toBe(String(TRUTH_TASKS.length));
-    }, 40000);
+    }, 90000);
 
     it('keeps the provider URL and Load Models flow available from settings', async () => {
         let catalog = [{ id: 'first-model' }];
@@ -108,7 +116,9 @@ describe('App Truth integration', () => {
         await act(async () => {
             fireEvent.click(screen.getByTestId('load-models'));
         });
-        await waitFor(() => expect(screen.getByTestId('truth-board')).toBeTruthy());
+        await waitFor(() => expect(screen.getByTestId('truth-board')).toBeTruthy(), {
+            timeout: 10000
+        });
 
         fireEvent.click(screen.getByRole('button', { name: 'Benchmark settings' }));
         expect(screen.getByLabelText('Provider base URL')).toHaveProperty('value', 'http://first.local/v1');

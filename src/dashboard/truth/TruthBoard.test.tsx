@@ -1,7 +1,7 @@
 // dashboard/truth/TruthBoard.test.tsx — deterministic plugin-catalog contracts.
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { TruthSuiteMetadata } from '../../truth/types';
 import { TruthBoard } from './TruthBoard';
 import type {
@@ -119,7 +119,17 @@ describe('TruthBoard dynamic plugin view', () => {
 
         expect(screen.getByTestId('truth-current-question').textContent).toBe('006 / 13');
         expect(screen.getByText('Question 6 of 13')).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Agentic Benchmark', level: 1 })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Truth Benchmark' })).toBeNull();
         expect(screen.getByRole('heading', { name: 'Question math-2' })).toBeTruthy();
+        expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Math / #math-2');
+        expect(screen.queryByText('AIME-style')).toBeNull();
+        expect(screen.queryByText('Original science')).toBeNull();
+        expect(screen.queryByText('Simulated tools')).toBeNull();
+        expect(screen.queryByText(/Plugin section/)).toBeNull();
+        expect(screen.getByTestId('truth-current-tokens-alpha').querySelector('[role="progressbar"]')).toBeNull();
+        expect(container.querySelectorAll('.truth-question-cell .truth-progress-bar')).toHaveLength(0);
+        expect(screen.getByRole('progressbar', { name: 'Alpha correct answers' })).toBeTruthy();
         expect(screen.getByRole('columnheader', { name: 'Elapsed' })).toBeTruthy();
         expect(screen.getByText('Question results')).toBeTruthy();
 
@@ -179,10 +189,18 @@ describe('TruthBoard dynamic plugin view', () => {
         expect(screen.getByTestId('truth-category-correct-math-alpha').textContent).toBe('1 / 2 correct');
 
         const math = screen.getByTestId('truth-category-math');
-        expect(Array.from(math.querySelectorAll('[data-cell-count]')).map((element) => element.getAttribute('data-cell-count'))).toEqual(['1', '1']);
-        expect(within(math).getByText('Easy 1')).toBeTruthy();
-        expect(within(math).getByText('Medium 1')).toBeTruthy();
+        expect(math.querySelector('.truth-category-count')?.textContent).toBe('2');
+        expect(math.querySelector('.truth-category-count')?.getAttribute('aria-label')).toBe('2 questions');
+        expect(container.querySelectorAll('.truth-difficulty-strip, .truth-difficulty-segment, .truth-difficulty-badge')).toHaveLength(0);
+        expect(math.querySelectorAll('[data-cell-count]')).toHaveLength(0);
+        expect(screen.queryByText('Easy 1')).toBeNull();
+        expect(screen.queryByText('Medium 1')).toBeNull();
+        expect(screen.queryByText('Hard 1')).toBeNull();
+        expect(screen.queryByText('Easy')).toBeNull();
+        expect(screen.queryByText('Medium')).toBeNull();
+        expect(screen.queryByText('Hard')).toBeNull();
         expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-task-id')).toBe('math-2');
+        expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-difficulty')).toBe('Medium');
         expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-state')).toBe('running');
         expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('aria-label')).toBe(
             'Alpha, question 6 (Question math-2), Math: Running',

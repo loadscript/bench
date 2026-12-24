@@ -93,6 +93,7 @@ describe('plugin-discovered corpus', () => {
     });
 
     it('exports explicit non-official provenance and passes data validation', () => {
+        expect(TRUTH_SUITE.name).toBe('Agentic Benchmark');
         expect(TRUTH_SUITE.tasks).toBe(TRUTH_TASKS);
         expect(TRUTH_SUITE.officialTruth200).toBe(false);
         expect(TRUTH_SUITE.liveCodeBenchCompatible).toBe(false);
@@ -110,6 +111,9 @@ describe('plugin-discovered corpus', () => {
             description: 'Original introductory four-choice science questions; not GPQA rows and not GPQA-level.',
             count: 50,
         });
+        expect(TRUTH_CATEGORY_METADATA.find((entry) => entry.id === 'math')?.sourcePath).toBe(
+            '../questions/math/index.ts',
+        );
         expect(scienceTasks.map((task) => task.sectionLabel)).toEqual(
             Array.from({ length: 50 }, () => 'Science · Original four-choice'),
         );

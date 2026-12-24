@@ -1,11 +1,6 @@
 import { defineQuestionCategory, simulatedToolGrader } from '../shared';
-
-const weatherResult = (args: unknown): { city: string; temperatureC: number } => {
-    const city = typeof args === 'object' && args !== null && 'city' in args
-        ? String((args as { city?: unknown }).city)
-        : 'Paris';
-    return { city, temperatureC: 21 };
-};
+import { additionalToolUsageQuestions } from './question-data';
+import { addResult, weatherResult } from './simulations';
 
 // Tool responses are deterministic simulations owned by this plugin.
 const toolUsagePlugin = defineQuestionCategory({
@@ -41,13 +36,7 @@ const toolUsagePlugin = defineQuestionCategory({
             difficulty: 'Medium',
             maxTurns: 5,
             turns: [{ content: 'Confirm the arithmetic result in one sentence.' }],
-            tools: [{
-                name: 'add',
-                simulate: (args) => {
-                    const value = args as { a?: number; b?: number };
-                    return { total: (value.a ?? 0) + (value.b ?? 0) };
-                },
-            }],
+            tools: [{ name: 'add', simulate: addResult }],
             grader: simulatedToolGrader([
                 {
                     name: 'add',
@@ -56,6 +45,9 @@ const toolUsagePlugin = defineQuestionCategory({
                 },
             ], 'The total is 7.'),
         },
+        // Twenty-eight additional specs bring this category to exactly 30
+        // questions while retaining the two original scripted exchanges above.
+        ...additionalToolUsageQuestions,
     ],
 });
 

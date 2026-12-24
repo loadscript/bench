@@ -68,10 +68,16 @@ afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
     delete (globalThis as { fetch?: unknown }).fetch;
+    Reflect.deleteProperty(navigator, 'clipboard');
 });
 
 describe('TruthDashboard dynamic integration', () => {
     it('runs every selected model over an injected uneven catalog and inspects string IDs', async () => {
+        const writeText = vi.fn(async (_text: string) => {});
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText },
+        });
         const alphaGenerate = vi.fn(correctGeneration);
         const betaGenerate = vi.fn(correctGeneration);
         renderDashboard([
@@ -113,6 +119,47 @@ describe('TruthDashboard dynamic integration', () => {
         expect(screen.getByText('Completion tokens: 3 (provider usage)')).toBeTruthy();
         expect(screen.getByTestId('truth-result-duration').textContent).toMatch(/^Duration: /);
         expect(screen.getByTestId('truth-result-duration').textContent).not.toBe('Duration: —');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Copy audit JSON' }));
+        await waitFor(() => expect(screen.getByTestId('truth-copy-status').textContent).toBe('Copied'));
+        expect(writeText).toHaveBeenCalledTimes(1);
+        const audit = JSON.parse(writeText.mock.calls[0][0]);
+        expect(audit.benchmark).toBe('Agentic Benchmark');
+        expect(audit.model).toEqual({ id: 'alpha', label: 'Alpha' });
+        expect(audit.question).toEqual({
+            ...tasks[0],
+            source: { pluginPath: '../questions/math/index.ts' },
+        });
+        const recordedDuration = audit.result.durationMs;
+        expect(recordedDuration).toBe(Number(
+            screen.getByTestId('truth-result-duration').getAttribute('data-duration-ms'),
+        ));
+        expect({ ...audit.result, durationMs: 0 }).toEqual({
+            modelId: 'alpha',
+            taskId: 'math-1',
+            state: 'correct',
+            response: '\\boxed{4}',
+            gradeDetail: 'The final boxed integer 4 matches.',
+            completionTokens: 3,
+            promptTokens: 2,
+            totalTokens: 5,
+            tokenSource: 'provider',
+            durationMs: 0,
+            finishReason: 'stop',
+            transcript: [
+                { role: 'user', content: tasks[0].prompt },
+                { role: 'assistant', content: '\\boxed{4}' },
+            ],
+            turns: [],
+            turnDurationsMs: [],
+            toolTrace: [],
+            toolCalls: [],
+        });
+        expect(audit.verification).toEqual({
+            state: 'correct',
+            gradeDetail: 'The final boxed integer 4 matches.',
+            expectedAnswers: 4,
+        });
 
         fireEvent.keyDown(document.body, { key: 'Escape' });
         await waitFor(() => expect(screen.queryByTestId('truth-result-dialog')).toBeNull());

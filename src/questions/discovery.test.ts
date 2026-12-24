@@ -27,21 +27,65 @@ const plugin = (
 
 describe('eager question discovery', () => {
     it('discovers every required category with dynamic counts and stable string IDs', () => {
+        // Required bundled categories are a floor, not a fixed suite total:
+        // future plugins may extend the discovered corpus without renumbering it.
         const required = [
-            'math', 'english', 'science', 'instructions', 'javascript',
+            'math', 'english', 'science', 'instructions', 'javascript', 'coding',
             'typescript', 'python', 'rust', 'java', 'tool-usage',
         ];
         expect(TRUTH_SUITE.categories.map((category) => category.id)).toEqual(
             expect.arrayContaining(required),
         );
-        expect(TRUTH_SUITE.taskCount).toBe(TRUTH_TASKS.length);
+        const taskCount = TRUTH_SUITE.tasks.length;
+        expect(TRUTH_SUITE.taskCount).toBe(taskCount);
+        expect(TRUTH_SUITE.questionCount).toBe(taskCount);
+        expect(TRUTH_TASKS).toHaveLength(taskCount);
         expect(new Set(TRUTH_TASKS.map((task) => task.id)).size).toBe(TRUTH_TASKS.length);
         expect(TRUTH_TASKS.every((task) => typeof task.id === 'string' && task.id.length > 0)).toBe(true);
+
+        // Every shipped category has at least 30 tasks, and its metadata count
+        // must describe the actual tasks rather than a separate fixed catalog.
+        for (const category of TRUTH_SUITE.categories) {
+            const categoryTasks = TRUTH_TASKS.filter((task) => task.category === category.id);
+            expect(category.count).toBe(categoryTasks.length);
+            expect(category.count).toBeGreaterThanOrEqual(30);
+            expect(category.category).toBe(category.id);
+        }
+        const categoryTaskSum = TRUTH_SUITE.categories.reduce(
+            (sum, category) => sum + category.count,
+            0,
+        );
+        expect(categoryTaskSum).toBe(taskCount);
         expect(TRUTH_SUITE.categories.map((category) => [category.order, category.id])).toEqual(
             [...TRUTH_SUITE.categories.map((category) => [category.order, category.id])]
                 .sort((left, right) => left[0] - right[0] || String(left[1]).localeCompare(String(right[1]))),
         );
         expect(validateTruthTasks(TRUTH_TASKS, TRUTH_SUITE.categories)).toEqual({ valid: true, errors: [] });
+    });
+
+    it('pins only the shipped 410-question default corpus', () => {
+        // This exact total belongs to the bundled default, not to the generic
+        // discovery pipeline: injected and custom suites remain arbitrary.
+        const expectedCounts = {
+            math: 50,
+            english: 30,
+            science: 50,
+            instructions: 50,
+            coding: 30,
+            javascript: 50,
+            typescript: 30,
+            python: 30,
+            rust: 30,
+            java: 30,
+            'tool-usage': 30,
+        };
+        const actualCounts = Object.fromEntries(TRUTH_SUITE.categories.map((category) => [
+            category.id,
+            TRUTH_TASKS.filter((task) => task.category === category.id).length,
+        ]));
+        expect(TRUTH_SUITE.categories).toHaveLength(11);
+        expect(actualCounts).toEqual(expectedCounts);
+        expect(TRUTH_TASKS).toHaveLength(410);
     });
 
     it('normalizes arbitrary category sizes and explicit deterministic order', () => {

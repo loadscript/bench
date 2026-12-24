@@ -180,6 +180,8 @@ export interface TruthExactGrader {
     answer: unknown;
     caseSensitive?: boolean;
     normalize?: 'trim' | 'lowercase' | 'none';
+    /** Accept literal \\n separators only for explicitly multiline answers. */
+    normalizeMultiline?: boolean;
 }
 
 export type TruthGrader =
@@ -335,6 +337,8 @@ export interface TruthCategoryMetadata {
     sectionLabel: string;
     order: number;
     sourceLabel: string;
+    /** Originating Vite module path(s), including standalone drop-ins. */
+    sourcePath?: string;
     /** Dynamic first/last IDs, not numeric suite ranges. */
     startId?: TruthTaskId;
     endId?: TruthTaskId;

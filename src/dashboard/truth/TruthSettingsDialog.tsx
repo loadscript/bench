@@ -1,6 +1,7 @@
 // dashboard/truth/TruthSettingsDialog.tsx — model, endpoint, and sampling controls.
 import React from 'react';
 import { styledComponent } from '@presource/react';
+import { AGENTIC_BENCHMARK_NAME } from '../../truth/branding';
 import {
     normalizeTruthGenerationSettings,
     TRUTH_DEFAULT_GENERATION_SETTINGS,
@@ -196,7 +197,7 @@ export function TruthSettingsDialog({
     providerLoading = false,
     onProviderUrlChange,
     onLoadModels,
-    suiteName = 'Discovered plugin suite',
+    suiteName = AGENTIC_BENCHMARK_NAME,
     suiteDescription,
     questionCount,
     categoryCount

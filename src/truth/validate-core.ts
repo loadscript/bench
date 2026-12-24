@@ -194,6 +194,9 @@ export function validateTruthTaskCollection(
                 if (grader.normalize !== undefined && !['trim', 'lowercase', 'none'].includes(String(grader.normalize))) {
                     errors.push(`${path}.grader.normalize is invalid.`);
                 }
+                if (grader.normalizeMultiline !== undefined && typeof grader.normalizeMultiline !== 'boolean') {
+                    errors.push(`${path}.grader.normalizeMultiline must be boolean.`);
+                }
                 break;
             default:
                 errors.push(`${path}.grader.type is unknown.`);
