@@ -118,11 +118,15 @@ describe('TruthBoard dynamic plugin view', () => {
         const { container } = renderBoard();
 
         expect(screen.getByTestId('truth-current-question').textContent).toBe('006 / 13');
-        expect(screen.getByText('Question 6 of 13')).toBeTruthy();
+        expect(screen.queryByText('Question 6 of 13')).toBeNull();
         expect(screen.getByRole('heading', { name: 'Agentic Benchmark', level: 1 })).toBeTruthy();
         expect(screen.queryByRole('heading', { name: 'Truth Benchmark' })).toBeNull();
-        expect(screen.getByRole('heading', { name: 'Question math-2' })).toBeTruthy();
-        expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Math / #math-2');
+        expect(screen.queryByRole('heading', { name: 'Question math-2' })).toBeNull();
+        expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+        expect(screen.queryByText('Math / #math-2')).toBeNull();
+        expect(document.querySelector('.truth-task-header')).toBeNull();
+        expect(screen.getByRole('heading', { name: 'Model comparison' })).toBeTruthy();
+        expect(container.querySelector('.truth-comparison-card')?.previousElementSibling?.classList.contains('truth-header')).toBe(true);
         expect(screen.queryByText('AIME-style')).toBeNull();
         expect(screen.queryByText('Original science')).toBeNull();
         expect(screen.queryByText('Simulated tools')).toBeNull();
@@ -133,7 +137,33 @@ describe('TruthBoard dynamic plugin view', () => {
         expect(container.querySelectorAll('.truth-progress-summary, .truth-progress-track, .truth-progress-bar, .truth-progress-fill, .truth-progress-marker, .truth-progress-segment')).toHaveLength(0);
         expect(container.querySelectorAll('[data-truth-progress-segment="true"]')).toHaveLength(0);
         expect(screen.getByTestId('truth-model-row-alpha').querySelector('.truth-result-cell-column')?.children).toHaveLength(1);
-        expect(screen.getByRole('columnheader', { name: 'Elapsed' })).toBeTruthy();
+        const comparisonTable = container.querySelector('.truth-comparison-table');
+        expect(comparisonTable?.tagName).toBe('TABLE');
+        expect(comparisonTable?.querySelectorAll('colgroup col')).toHaveLength(6);
+        expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+            'Model',
+            'Cumulative tokens',
+            'This question',
+            'Result',
+            'Elapsed',
+            'Accuracy',
+        ]);
+        const expectedMobileLabels = [
+            'Cumulative tokens',
+            'This question',
+            'Result',
+            'Elapsed',
+            'Accuracy',
+        ];
+        for (const row of container.querySelectorAll('.truth-comparison-row')) {
+            expect(row.querySelectorAll('[role="cell"]')).toHaveLength(6);
+            expect(
+                Array.from(row.querySelectorAll('[data-mobile-label]')).map((cell) =>
+                    cell.getAttribute('data-mobile-label'),
+                ),
+            ).toEqual(expectedMobileLabels);
+            expect(row.querySelector('.truth-result-cell-column')?.getAttribute('data-mobile-label')).toBe('Result');
+        }
         expect(screen.getByText('Question results')).toBeTruthy();
         expect(screen.queryByText('Completion/output tokens (~ = streamed estimate) and discovered-suite accuracy')).toBeNull();
         expect(screen.queryByText('Every discovered question, grouped by plugin category')).toBeNull();
@@ -312,7 +342,7 @@ describe('TruthBoard dynamic plugin view', () => {
         );
 
         expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 13');
-        expect(screen.getByRole('heading', { name: 'Question math-1' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Question math-1' })).toBeNull();
         expect(screen.getByTestId('truth-cell-alpha-math-1').classList.contains('truth-result-cell--current')).toBe(true);
         expect(screen.getByTestId('truth-cell-beta-typescript-1').classList.contains('truth-result-cell--current')).toBe(true);
         expect(document.querySelectorAll('.truth-result-cell--current')).toHaveLength(2);
@@ -325,7 +355,7 @@ describe('TruthBoard dynamic plugin view', () => {
         beta.lastActivity = 3;
         rerender(<TruthBoard tasks={tasks} suite={suite} models={[alpha, beta]} runStatus="complete" />);
         expect(screen.getByTestId('truth-current-question').textContent).toBe('006 / 13');
-        expect(screen.getByRole('heading', { name: 'Question math-2' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Question math-2' })).toBeNull();
         expect(document.querySelectorAll('.truth-result-cell--current')).toHaveLength(0);
     });
 });

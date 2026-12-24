@@ -30,7 +30,12 @@ describe('math and science response parsing', () => {
         expect(gradeMathResponse('\\boxed{4} then \\boxed{nope}', { type: 'math', answer: 4 }).status).toBe('incorrect');
         expect(gradeMathResponse('\\boxed{4} then \\boxed', { type: 'math', answer: 4 }).status).toBe('incorrect');
         expect(gradeMathResponse('\\boxed{4}', { type: 'math', answer: 5 }).status).toBe('incorrect');
-        expect(gradeMathResponse('4', { type: 'math', answer: 4 }).status).toBe('incorrect');
+        expect(gradeMathResponse(' 4\n', { type: 'math', answer: 4 })).toEqual({
+            status: 'correct',
+            detail: 'The final integer 4 matches.',
+        });
+        expect(gradeMathResponse('5', { type: 'math', answer: 4 }).status).toBe('incorrect');
+        expect(gradeMathResponse('The answer is 4', { type: 'math', answer: 4 }).status).toBe('incorrect');
     });
 
     it('extracts the last science answer marker and rejects malformed output', () => {
@@ -124,11 +129,21 @@ describe('coding extraction and executable grading', () => {
             detail: 'Function add was not defined.; The named function was not found.; Only 0 of 3 tests ran.',
         });
 
-        const noBlock = await gradeTruthTask(codingTask, 'function add(a, b) { return a + b; }');
-        expect(noBlock).toEqual({
-            status: 'incorrect',
-            detail: 'No final fenced JavaScript or TypeScript code block was found.',
+        const unfenced = await gradeTruthTask(
+            codingTask,
+            'function add(a, b) { return a + b; }',
+            createLocalTruthCodeRuntime(),
+        );
+        expect(unfenced).toEqual({
+            status: 'correct',
+            detail: 'All 3 grader-only functional test(s) passed for add.',
         });
+        const prose = await gradeTruthTask(
+            codingTask,
+            'Here is the function: function add(a, b) { return a + b; }',
+            createLocalTruthCodeRuntime(),
+        );
+        expect(prose.status).toBe('incorrect');
     });
 
     it('does not turn runtime failures or partial results into passes', async () => {

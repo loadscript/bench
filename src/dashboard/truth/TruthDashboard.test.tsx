@@ -8,6 +8,7 @@ import { createModelBench } from '../framework/model-kit';
 import type { BenchPlugin } from '../framework/types';
 import type { TruthMathTask, TruthSuiteMetadata, TruthTask } from '../../truth/types';
 import { TRUTH_SUITE } from '../../truth/tasks';
+import { withTruthAnswerProtocol } from '../../truth/answer';
 import { TruthDashboard } from './TruthDashboard';
 
 const mathTask = (id: string): TruthMathTask => ({
@@ -98,6 +99,10 @@ describe('TruthDashboard dynamic integration', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
+        expect(screen.queryByText('Question 2 of 2')).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Integration math math-2' })).toBeNull();
+        expect(screen.getByRole('heading', { name: 'Model comparison' })).toBeTruthy();
+        expect(document.querySelector('.truth-task-header')).toBeNull();
 
         expect(alphaGenerate).toHaveBeenCalledTimes(2);
         expect(betaGenerate).toHaveBeenCalledTimes(2);
@@ -149,7 +154,7 @@ describe('TruthDashboard dynamic integration', () => {
             durationMs: 0,
             finishReason: 'stop',
             transcript: [
-                { role: 'user', content: tasks[0].prompt },
+                { role: 'user', content: withTruthAnswerProtocol(tasks[0].prompt) },
                 { role: 'assistant', content: '\\boxed{4}' },
             ],
             turns: [],
@@ -256,7 +261,7 @@ describe('TruthDashboard dynamic integration', () => {
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
         expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 2');
-        expect(screen.getByRole('heading', { name: 'Integration math math-2' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Integration math math-2' })).toBeNull();
 
         expect(alphaGenerate).not.toHaveBeenCalled();
         expect(betaGenerate).not.toHaveBeenCalled();
@@ -405,7 +410,7 @@ describe('TruthDashboard dynamic integration', () => {
         });
 
         expect(screen.getByTestId('truth-current-question').textContent).toBe('001 / 2');
-        expect(screen.getByRole('heading', { name: 'Integration math math-1' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Integration math math-1' })).toBeNull();
         expect(screen.getByTestId('truth-cell-alpha-math-1').classList.contains('truth-result-cell--current')).toBe(true);
         expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-state')).toBe('pending');
         expect(screen.getByTestId('truth-cell-beta-math-1').getAttribute('data-state')).toBe('correct');
@@ -425,7 +430,7 @@ describe('TruthDashboard dynamic integration', () => {
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
         expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 2');
-        expect(screen.getByRole('heading', { name: 'Integration math math-2' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Integration math math-2' })).toBeNull();
         expect(screen.getByTestId('truth-cell-alpha-math-1').getAttribute('data-state')).toBe('correct');
         expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-state')).toBe('correct');
         expect(screen.getByTestId('truth-cell-beta-math-2').getAttribute('data-state')).toBe('correct');

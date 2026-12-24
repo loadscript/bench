@@ -12,6 +12,7 @@ import {
     type ToolUsageCallSpec,
 } from './question-data';
 import { TruthSuiteRunner, formatToolResultMessage, type TruthTaskResult } from '../../truth/runner';
+import { withTruthAnswerProtocol } from '../../truth/answer';
 
 // Keep this focused file independent of the concurrently edited default suite.
 // The runner still executes the real tool parser, simulator, history replay,
@@ -173,7 +174,7 @@ describe('tool usage category content', () => {
 
             // Build the complete expected transcript independently at every
             // continuation, including nested object and array tool payloads.
-            const expectedHistory: BenchMessage[] = [{ role: 'user', content: task.prompt }];
+            const expectedHistory: BenchMessage[] = [{ role: 'user', content: withTruthAnswerProtocol(task.prompt) }];
             for (const [index, expected] of specification.calls.entries()) {
                 expectedHistory.push(
                     { role: 'assistant', content: callContent(expected) },

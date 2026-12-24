@@ -9,6 +9,7 @@ import {
 } from './runner';
 import type { TruthGradingContext, TruthTask } from './types';
 import { TRUTH_TASKS } from './tasks';
+import { TRUTH_ANSWER_PROTOCOL_SUFFIX, withTruthAnswerProtocol } from './answer';
 
 const exactTask = (id: string, answer = 'yes'): TruthTask => ({
     id,
@@ -80,7 +81,7 @@ describe('plugin question execution', () => {
         });
         expect(modelElapsed).toEqual([12]);
         expect(gradingContext?.transcript).toEqual([
-            { role: 'user', content: task.prompt },
+            { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
             { role: 'assistant', content: 'final answer' },
         ]);
     });
@@ -139,14 +140,14 @@ describe('plugin question execution', () => {
         const call = '{"tool":"add","arguments":{"a":2,"b":3}}';
         const toolResult = formatToolResultMessage('add', { total: 5 });
         expect(histories).toEqual([
-            [{ role: 'user', content: task.prompt }],
+            [{ role: 'user', content: withTruthAnswerProtocol(task.prompt) }],
             [
-                { role: 'user', content: task.prompt },
+                { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
                 { role: 'assistant', content: call },
                 { role: 'user', content: toolResult },
             ],
             [
-                { role: 'user', content: task.prompt },
+                { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
                 { role: 'assistant', content: call },
                 { role: 'user', content: toolResult },
                 { role: 'assistant', content: 'intermediate' },
@@ -350,7 +351,10 @@ describe('plugin question execution', () => {
             exactTask('alpha-3', 'a3'),
         ];
         const results: TruthTaskResult[] = [];
-        const modelProvider = provider(async (prompt) => generation(prompt.replace('Return ', '').replace('.', '')));
+        const modelProvider = provider(async (prompt) => {
+            const originalPrompt = prompt.split(TRUTH_ANSWER_PROTOCOL_SUFFIX)[0] ?? prompt;
+            return generation(originalPrompt.replace('Return ', '').replace('.', ''));
+        });
         await new TruthSuiteRunner().run({
             models: [{ id: 'model', label: 'Model', provider: modelProvider }],
             tasks,

@@ -1,3 +1,4 @@
+import { parseTruthAnswerResponse } from './answer';
 import type { TruthAnswerLetter, TruthGradeResult, TruthScienceGrader } from './types';
 
 // Each alternative is anchored at the end of the response. The three forms
@@ -10,19 +11,34 @@ const TERMINAL_SCIENCE_MARKERS: readonly RegExp[] = [
     /(?<![\p{L}\p{N}_*])answer\s*:\s*([ABCD])\s*$/iu,
 ];
 
-/** Return the answer letter from the final explicit terminal marker. */
+/** Return the answer letter from a terminal marker or one whole A–D letter. */
 export function extractScienceAnswer(response: string): TruthAnswerLetter | undefined {
     if (typeof response !== 'string') return undefined;
     for (const pattern of TERMINAL_SCIENCE_MARKERS) {
         const match = pattern.exec(response);
         if (match) return match[1].toUpperCase() as TruthAnswerLetter;
     }
-    return undefined;
+    // Plain-text compatibility is deliberately limited to one letter. Extra
+    // prose, multiple letters, digits, and punctuation remain invalid.
+    const whole = response.trim();
+    return /^[ABCD]$/iu.test(whole) ? whole.toUpperCase() as TruthAnswerLetter : undefined;
 }
 
 /** Science grading compares the extracted letter to the local answer key. */
-export function gradeScienceResponse(response: string, grader: TruthScienceGrader): TruthGradeResult {
-    const answer = extractScienceAnswer(response);
+export function gradeScienceResponse(
+    response: string,
+    grader: TruthScienceGrader,
+    alreadyNormalized = false,
+): TruthGradeResult {
+    let normalized = response;
+    if (!alreadyNormalized) {
+        const submitted = parseTruthAnswerResponse(response);
+        if (submitted.status === 'malformed') {
+            return { status: 'incorrect', detail: submitted.error };
+        }
+        if (submitted.status === 'valid') normalized = submitted.response;
+    }
+    const answer = extractScienceAnswer(normalized);
     if (!answer) {
         return { status: 'incorrect', detail: 'No final Answer: A|B|C|D marker was found.' };
     }

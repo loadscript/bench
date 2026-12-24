@@ -13,6 +13,7 @@ import type {
     TruthToolTraceEntry,
 } from './types';
 import { getQuestionTasks } from '../questions/catalog';
+import { withTruthAnswerProtocol } from './answer';
 
 const generation = (
     content: string,
@@ -413,7 +414,7 @@ describe('focused independent-review corrections', () => {
                 finishReason: 'stop',
                 error: 'grader exploded',
                 transcript: [
-                    { role: 'user', content: 'Return yes.' },
+                    { role: 'user', content: withTruthAnswerProtocol('Return yes.') },
                     { role: 'assistant', content: 'yes' },
                 ],
                 turns: [],
@@ -474,7 +475,7 @@ describe('focused independent-review corrections', () => {
             turnDurationsMs: [2, 2],
         });
         expect(results[0]?.transcript).toEqual([
-            { role: 'user', content: task.prompt },
+            { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
             { role: 'assistant', content: '{"tool":"weather","arguments":{"city":"Paris"}}' },
             { role: 'user', content: formatToolResultMessage('weather', { city: 'Paris', temperatureC: 21 }) },
             { role: 'assistant', content: 'Paris: 21 °C.' },
@@ -514,9 +515,9 @@ describe('focused independent-review corrections', () => {
         });
         expect(generateConversation).toHaveBeenCalledTimes(2);
         expect(histories).toEqual([
-            [{ role: 'user', content: task.prompt }],
+            [{ role: 'user', content: withTruthAnswerProtocol(task.prompt) }],
             [
-                { role: 'user', content: task.prompt },
+                { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
                 { role: 'assistant', content: '{"tool":"weather","arguments":{"city":"Paris"}}' },
                 { role: 'user', content: formatToolResultMessage('weather', { city: 'Paris', temperatureC: 21 }) },
             ],

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { BenchGeneration, BenchProvider } from '../../core/types';
 import { createTruthSuiteFromPlugins } from '../../truth/discovery';
 import { TruthSuiteRunner, type TruthTaskResult } from '../../truth/runner';
+import { withTruthAnswerProtocol } from '../../truth/answer';
 import { TRUTH_SUITE, TRUTH_TASKS } from '../../truth/tasks';
 import type {
     TruthGradeFunction,
@@ -381,7 +382,7 @@ describe('Truth audit JSON', () => {
         expect(audit.suite.taskCount).toBe(410);
         expect(audit.question.source).toEqual({ pluginPath: '../questions/tool-usage/index.ts' });
         expect(audit.result.transcript).toEqual([
-            { role: 'user', content: task.prompt },
+            { role: 'user', content: withTruthAnswerProtocol(task.prompt) },
             { role: 'assistant', content: call },
             {
                 role: 'user',

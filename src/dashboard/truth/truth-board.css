@@ -88,37 +88,37 @@
     color: #94a3ab;
 }
 
-.truth-task-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-    color: #7f9099;
-    font-size: 11px;
-}
-
-.truth-breadcrumb-current {
-    color: #b7c6cb;
-    font-family: 'SFMono-Regular', Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-}
-
 .truth-comparison-card .truth-panel-header,
 .truth-results-card .truth-panel-header {
     border-bottom: 1px solid #283036;
 }
 
-.truth-comparison-header,
-.truth-comparison-row {
-    display: grid;
-    /* Model, tokens, current question, result, elapsed, accuracy. */
-    grid-template-columns: minmax(170px, 1.35fr) minmax(100px, 0.75fr) minmax(140px, 0.95fr) minmax(125px, 0.9fr) minmax(115px, 0.8fr) minmax(100px, 0.7fr);
-    align-items: center;
-    gap: 16px;
+/* The table and colgroup own one six-column contract for both the heading
+   row and every model row, so content cannot make their tracks drift apart. */
+.truth-comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 
-.truth-comparison-header {
-    padding: 0 22px 12px;
+.truth-comparison-table col:nth-child(1) { width: 25%; } /* Model */
+.truth-comparison-table col:nth-child(2) { width: 14%; } /* Cumulative tokens */
+.truth-comparison-table col:nth-child(3) { width: 17%; } /* This question */
+.truth-comparison-table col:nth-child(4) { width: 16%; } /* Result */
+.truth-comparison-table col:nth-child(5) { width: 15%; } /* Elapsed */
+.truth-comparison-table col:nth-child(6) { width: 13%; } /* Accuracy */
+
+.truth-comparison-header > th,
+.truth-comparison-row > td {
+    min-width: 0;
+    vertical-align: middle;
+    padding-right: 8px;
+    padding-left: 8px;
+}
+
+.truth-comparison-header > th {
+    padding-top: 0;
+    padding-bottom: 12px;
     color: #7f9099;
     font-size: 11px;
     line-height: 1.3;
@@ -127,12 +127,29 @@
     text-transform: uppercase;
 }
 
-.truth-comparison-header > div:nth-child(n + 2) {
+/* Match the old 16px inter-column gap with equal cell padding on both rows. */
+.truth-comparison-row > td {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.truth-comparison-header > th:first-child,
+.truth-comparison-row > td:first-child {
+    padding-left: 22px;
+    text-align: left;
+}
+
+.truth-comparison-header > th:last-child,
+.truth-comparison-row > td:last-child {
+    padding-right: 22px;
+}
+
+.truth-comparison-header > th:nth-child(n + 2),
+.truth-comparison-row > td:nth-child(n + 2) {
     text-align: right;
 }
 
 .truth-comparison-row {
-    padding: 16px 22px;
     border-top: 1px solid #222e34;
 }
 
@@ -145,11 +162,13 @@
 .truth-question-cell,
 .truth-result-cell-column,
 .truth-elapsed-cell,
-.truth-accuracy-cell {
+.truth-accuracy-cell,
+.truth-comparison-cell-content {
     min-width: 0;
 }
 
-.truth-model-cell {
+/* Flex belongs to the inner content so each semantic td remains a table-cell. */
+.truth-model-cell-content {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -221,14 +240,6 @@
     font-weight: 550;
 }
 
-.truth-question-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
-    text-align: right;
-}
-
 .truth-current-token {
     color: #8ff5df;
     font-size: 14px;
@@ -239,14 +250,6 @@
     color: #71818a;
     font-size: 11px;
     line-height: 1.2;
-}
-
-.truth-elapsed-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
-    text-align: right;
 }
 
 .truth-elapsed-value,
@@ -261,11 +264,12 @@
     font-weight: 600;
 }
 
+/* Fixed table tracks wrap run details instead of clipping them on narrow screens. */
 .truth-elapsed-caption {
     color: #71818a;
     font-size: 10px;
     line-height: 1.2;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .truth-result-status {
@@ -273,10 +277,12 @@
     font-size: 11px;
     line-height: 1.2;
     text-align: right;
-    white-space: nowrap;
+    white-space: normal;
 }
 
-.truth-accuracy-cell {
+.truth-question-cell-content,
+.truth-elapsed-cell-content,
+.truth-accuracy-cell-content {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -302,6 +308,7 @@
 
 .truth-token-cell::before,
 .truth-question-cell::before,
+.truth-result-cell-column::before,
 .truth-elapsed-cell::before,
 .truth-accuracy-cell::before {
     display: none;
@@ -395,15 +402,6 @@
     line-height: 1.25;
     font-weight: 650;
     letter-spacing: -0.01em;
-}
-
-.truth-category-range {
-    color: #81939b;
-    font-family: 'SFMono-Regular', Consolas, monospace;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0;
-    white-space: nowrap;
 }
 
 .truth-category-count {
@@ -519,25 +517,52 @@
 
 /* The comparison becomes a labelled stack instead of squeezing six columns. */
 @media (max-width: 899px) {
+    .truth-comparison-table,
+    .truth-comparison-table tbody {
+        display: block;
+    }
+
+    .truth-comparison-table colgroup,
+    .truth-comparison-table thead,
     .truth-comparison-header {
         display: none;
     }
 
-    .truth-comparison-row {
-        grid-template-columns: 1fr;
+    .truth-comparison-table tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
         padding: 18px;
     }
 
-    .truth-comparison-row > [role='cell'] {
+    .truth-comparison-table tbody > tr:not(.truth-comparison-row) {
+        padding: 0;
+    }
+
+    .truth-comparison-table tbody > tr > [role='cell'] {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
+        padding: 0;
         text-align: left;
     }
 
-    .truth-model-cell {
+    .truth-comparison-cell-content {
+        display: contents;
+    }
+
+    .truth-comparison-table tbody > tr > [role='cell']:first-child,
+    .truth-comparison-table tbody > tr > [role='cell']:last-child {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .truth-comparison-table tbody > tr > [role='cell']:not(:first-child) {
+        text-align: left;
+    }
+
+    .truth-comparison-table tbody > tr > .truth-model-cell {
         padding-bottom: 13px;
         border-bottom: 1px solid #222e34;
     }
@@ -568,6 +593,7 @@
 
     .truth-token-cell::before,
     .truth-question-cell::before,
+    .truth-result-cell-column::before,
     .truth-elapsed-cell::before,
     .truth-accuracy-cell::before {
         content: attr(data-mobile-label);
@@ -633,10 +659,6 @@
 
     .truth-question-counter {
         font-size: 25px;
-    }
-
-    .truth-task-title {
-        font-size: 24px;
     }
 
     .truth-panel-header {

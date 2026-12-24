@@ -2,7 +2,15 @@
 // Models run concurrently, questions run sequentially per model, and every
 // multi-turn request receives the complete accumulated message history.
 import { AGENTIC_BENCHMARK_NAME } from './branding';
-import { gradeTruthTask } from './grader';
+import {
+    isRespondLikeToolName,
+    markTruthAnswerGrading,
+    parseTruthAnswerResponse,
+    prepareTruthAnswerResponse,
+    withTruthAnswerProtocol,
+    type TruthAnswerPreparation,
+} from './answer';
+import { gradeTruthTask, isTruthExactObjectResponse } from './grader';
 import { codeDiagnosticValue } from './code-runtime';
 import { TRUTH_TASKS } from './tasks';
 import type {
@@ -242,6 +250,20 @@ const scriptedContent = (turn: TruthTaskTurn): string =>
 
 const turnMessage = (turn: TruthTaskTurn): TruthTaskTurnMessage | undefined =>
     typeof turn === 'string' ? undefined : turn;
+
+// Exact object answers are matched before the respond protocol is interpreted.
+// The preparation object is also attached to the grading context so the default
+// grader does not normalize an already-normalized answer a second time.
+const prepareRunnerAnswer = (task: TruthTask, response: string): TruthAnswerPreparation =>
+    prepareTruthAnswerResponse(response, isTruthExactObjectResponse(task, response));
+
+const markRunnerAnswer = (
+    context: TruthGradingContext,
+    preparation: TruthAnswerPreparation,
+): TruthGradingContext => {
+    markTruthAnswerGrading(context, preparation);
+    return context;
+};
 
 export interface TruthTextualToolCall {
     name: string;
@@ -553,8 +575,9 @@ export class TruthSuiteRunner {
         stream: TruthStreamState,
     ): Promise<TruthTaskResult | undefined> {
         const taskId = String(task.id);
+        const promptedPrompt = withTruthAnswerProtocol(task.prompt);
         const generation = await model.provider.generate(
-            task.prompt,
+            promptedPrompt,
             (chunk) => {
                 if (!context.isCurrent()) return;
                 stream.output += chunk;
@@ -575,14 +598,14 @@ export class TruthSuiteRunner {
         // Preserve prompt/total usage on successful, limit, and empty responses;
         // previously these fields existed only on the one-shot grader-error path.
         const promptTokens = providerPromptTokens(generation?.usage?.promptTokens)
-            ?? Math.ceil(task.prompt.length / 4);
+            ?? Math.ceil(promptedPrompt.length / 4);
         const totalTokens = providerTotalTokens(generation?.usage?.totalTokens)
             ?? completionTokens + promptTokens;
         // One-shot success previously retained only the final response. Snapshot
         // the same grading artifacts used for conversation results so audit
         // export can verify the complete prompt/answer exchange.
         const transcript: TruthTranscriptMessage[] = [
-            { role: 'user', content: task.prompt },
+            { role: 'user', content: promptedPrompt },
             { role: 'assistant', content },
         ];
         const toolTrace: TruthToolTraceEntry[] = [];
@@ -622,17 +645,28 @@ export class TruthSuiteRunner {
             };
         }
 
-        const gradingContext: TruthGradingContext = {
+        const preparation = prepareRunnerAnswer(task, content);
+        if (preparation.error) {
+            return {
+                ...base,
+                state: 'incorrect',
+                gradeDetail: preparation.error,
+                durationMs: Math.max(0, context.clock() - startedAt),
+            };
+        }
+        const gradingContext = markRunnerAnswer({
             task,
-            response: content,
-            finalResponse: content,
+            response: preparation.response,
+            finalResponse: preparation.response,
             transcript,
             toolTrace,
             toolCalls,
             turns,
             runtime: context.runtime,
-        };
+        }, preparation);
         try {
+            // Pass the raw callback argument so delegation without a context
+            // normalizes exactly once; the marked context remains normalized.
             const grade = await context.grade(task, content, context.runtime, gradingContext);
             if (!context.isCurrent()) return undefined;
             return {
@@ -672,7 +706,8 @@ export class TruthSuiteRunner {
         stream: TruthStreamState,
     ): Promise<TruthTaskResult | undefined> {
         const taskId = String(task.id);
-        const messages: BenchMessage[] = [{ role: 'user', content: task.prompt }];
+        const initialPrompt = withTruthAnswerProtocol(task.prompt);
+        const messages: BenchMessage[] = [{ role: 'user', content: initialPrompt }];
         const turns: TruthTurnResult[] = [];
         const toolTrace: TruthToolTraceEntry[] = [];
         let cap = maxModelCalls(task, context);
@@ -706,18 +741,25 @@ export class TruthSuiteRunner {
             if (!context.isCurrent()) return undefined;
             let grade: TruthGradeResult | undefined;
             if (shouldGrade && finalContent.length > 0 && !isLimitReason(finalFinishReason)) {
-                const gradingContext: TruthGradingContext = {
-                    task,
-                    response: finalContent,
-                    finalResponse: finalContent,
-                    transcript: transcript(),
-                    toolTrace: [...toolTrace],
-                    toolCalls: [...toolTrace],
-                    turns: [...turns],
-                    runtime: context.runtime,
-                };
-                grade = await context.grade(task, finalContent, context.runtime, gradingContext);
-                if (!context.isCurrent()) return undefined;
+                const preparation = prepareRunnerAnswer(task, finalContent);
+                if (preparation.error) {
+                    grade = { status: 'incorrect', detail: preparation.error };
+                } else {
+                    const gradingContext = markRunnerAnswer({
+                        task,
+                        response: preparation.response,
+                        finalResponse: preparation.response,
+                        transcript: transcript(),
+                        toolTrace: [...toolTrace],
+                        toolCalls: [...toolTrace],
+                        turns: [...turns],
+                        runtime: context.runtime,
+                    }, preparation);
+                    // Keep the callback's response raw while exposing the
+                    // normalized grading view through the marked context.
+                    grade = await context.grade(task, finalContent, context.runtime, gradingContext);
+                    if (!context.isCurrent()) return undefined;
+                }
             }
             const resolvedState = grade?.status ?? state;
             return {
@@ -807,7 +849,28 @@ export class TruthSuiteRunner {
                     );
                 }
 
-                const parsed = parseTextualToolCall(content);
+                // Parse the generic tool shape before protocol validation so an
+                // authored case-variant tool (for example `Respond`) reaches
+                // its exact declared-name dispatch instead of being rejected as
+                // a malformed canonical respond envelope.
+                const exactObjectMatch = isTruthExactObjectResponse(task, content);
+                let parsed = parseTextualToolCall(content);
+                const parsedName = parsed.status === 'call' ? parsed.call.name : undefined;
+                const authoredRespond = !exactObjectMatch && parsedName !== undefined
+                    && availableTools.some((tool) =>
+                        tool.name === parsedName && isRespondLikeToolName(tool.name));
+                const answerSubmission = authoredRespond || exactObjectMatch
+                    ? { status: 'none' } as const
+                    : parseTruthAnswerResponse(content);
+                if (answerSubmission.status === 'malformed') {
+                    return finalize('incorrect', answerSubmission.error);
+                }
+                if (!authoredRespond && (answerSubmission.status === 'valid' || exactObjectMatch)) {
+                    // Exact whole-object answers take precedence over every
+                    // tool-shaped object. Non-exact tasks still dispatch their
+                    // genuine simulated tools normally.
+                    parsed = { status: 'none' };
+                }
                 if (parsed.status === 'malformed') {
                     return finalize('incorrect', parsed.error);
                 }

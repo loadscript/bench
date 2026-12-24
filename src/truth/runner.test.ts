@@ -8,6 +8,7 @@ import {
 } from './runner';
 import type { TruthCodingTask, TruthMathTask } from './types';
 import { createLocalTruthCodeRuntime } from './code-runtime';
+import { withTruthAnswerProtocol } from './answer';
 
 const mathTask = (id: string | number): TruthMathTask => ({
     id: String(id),
@@ -24,18 +25,25 @@ const oneShotArtifacts = (
     response: string,
     promptTokens: number,
     totalTokens: number,
-) => ({
-    promptTokens,
-    totalTokens,
-    transcript: [
-        { role: 'user', content: prompt },
-        { role: 'assistant', content: response },
-    ],
-    turns: [],
-    turnDurationsMs: [],
-    toolTrace: [],
-    toolCalls: [],
-});
+) => {
+    const prompted = withTruthAnswerProtocol(prompt);
+    const estimatedPromptTokens = Math.ceil(prompted.length / 4);
+    // The final two arguments retain the independently known completion-token
+    // delta while prompt usage is estimated from the actual prompted message.
+    const completionTokens = totalTokens - promptTokens;
+    return {
+        promptTokens: estimatedPromptTokens,
+        totalTokens: estimatedPromptTokens + completionTokens,
+        transcript: [
+            { role: 'user', content: prompted },
+            { role: 'assistant', content: response },
+        ],
+        turns: [],
+        turnDurationsMs: [],
+        toolTrace: [],
+        toolCalls: [],
+    };
+};
 
 const providerWithGenerate = (
     generate: BenchProvider['generate']

@@ -1,3 +1,4 @@
+import { parseTruthAnswerResponse } from './answer';
 import type { TruthGradeResult, TruthMathGrader } from './types';
 
 export interface BoxedExtraction {
@@ -55,10 +56,49 @@ export function extractLastBoxedInteger(response: string): BoxedExtraction {
     return { value, raw };
 }
 
+const bareInteger = (response: string): { value: number; raw: string } | { error: string } | undefined => {
+    // A boxed marker always owns extraction, even when it is malformed. Only
+    // a completely bare integer gets the plain-text compatibility fallback.
+    if (/\\boxed/.test(response)) return undefined;
+    const raw = response.trim();
+    if (!/^[+-]?\d+$/.test(raw)) return undefined;
+    const value = Number(raw);
+    if (!Number.isSafeInteger(value)) {
+        return { error: 'The final integer is outside the safe integer range.' };
+    }
+    return { value, raw };
+};
+
 /** Grade math by exact integer equality, never by approximate numeric text. */
-export function gradeMathResponse(response: string, grader: TruthMathGrader): TruthGradeResult {
-    const extracted = extractLastBoxedInteger(response);
+export function gradeMathResponse(
+    response: string,
+    grader: TruthMathGrader,
+    alreadyNormalized = false,
+): TruthGradeResult {
+    let normalized = response;
+    if (!alreadyNormalized) {
+        const submitted = parseTruthAnswerResponse(response);
+        if (submitted.status === 'malformed') {
+            return { status: 'incorrect', detail: submitted.error };
+        }
+        if (submitted.status === 'valid') normalized = submitted.response;
+    }
+
+    const extracted = extractLastBoxedInteger(normalized);
     if (extracted.value === undefined) {
+        const bare = typeof normalized === 'string' ? bareInteger(normalized) : undefined;
+        if (bare && 'error' in bare) {
+            return { status: 'incorrect', detail: bare.error };
+        }
+        if (bare && 'value' in bare) {
+            if (bare.value !== grader.answer) {
+                return {
+                    status: 'incorrect',
+                    detail: `Expected integer ${grader.answer}, but the final answer was ${bare.value}.`,
+                };
+            }
+            return { status: 'correct', detail: `The final integer ${grader.answer} matches.` };
+        }
         return { status: 'incorrect', detail: extracted.error ?? 'No integer answer was extracted.' };
     }
     if (extracted.value !== grader.answer) {

@@ -16,7 +16,7 @@ export type TruthAnswerLetter = 'A' | 'B' | 'C' | 'D';
 
 export interface TruthMathGrader {
     type: 'math';
-    /** Exact integer expected from the final \\boxed{...} expression. */
+    /** Exact integer expected from a boxed expression or a whole plain integer. */
     answer: number;
 }
 
@@ -152,8 +152,9 @@ export interface TruthGradeResult {
 /** Full deterministic grading context; no LLM judge is involved. */
 export interface TruthGradingContext {
     task: TruthTask;
-    /** Final assistant content, retained for one-shot and multi-turn graders. */
+    /** Normalized final answer for one-shot and multi-turn graders. */
     response: string;
+    /** Alias of response for plugin graders; raw artifacts remain in turns/transcript. */
     finalResponse: string;
     transcript: readonly TruthTranscriptMessage[];
     toolTrace: readonly TruthToolTraceEntry[];

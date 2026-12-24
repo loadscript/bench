@@ -1,5 +1,6 @@
 // Plugin-discovered Truth-inspired suite and its integration-facing grading API.
 export * from './types';
+export * from './answer';
 export * from './branding';
 export * from './discovery';
 export * from './metadata';

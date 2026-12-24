@@ -176,31 +176,6 @@ const ActionButton = styledComponent('button', {
     fontWeight: 600,
     cursor: 'pointer',
 });
-const TaskHeader = styledComponent('div', {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-    padding: '2px 0 0',
-});
-const Breadcrumb = styledComponent('nav', {
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    color: '#87969f',
-    fontSize: 12,
-    lineHeight: 1.4,
-});
-const TaskTitle = styledComponent('h2', {
-    margin: 0,
-    maxWidth: 1100,
-    color: '#f5f8f9',
-    fontSize: 30,
-    lineHeight: 1.16,
-    letterSpacing: '-0.035em',
-    fontWeight: 720,
-    overflowWrap: 'anywhere',
-});
 const PanelHeader = styledComponent('div', {
     display: 'flex',
     alignItems: 'flex-start',
@@ -391,7 +366,7 @@ const activeTaskIndexForModel = (model: TruthModelView, catalog: TruthCatalog): 
 const taskIndexForId = (catalog: TruthCatalog, id: string | number): number | undefined =>
     catalog.taskIndex.get(String(id));
 
-/** Resolve the asynchronous header from each model's own loaded-order position. */
+/** Resolve the asynchronous progress task from each model's loaded-order position. */
 export const headerTaskForModels = (
     models: readonly TruthModelView[],
     catalog: TruthCatalog,
@@ -837,19 +812,21 @@ const ModelComparisonRow = ({
     const elapsedCaption =
         elapsed === undefined ? 'no elapsed yet' : elapsedFinal ? 'wall elapsed' : 'recorded question sum';
     return (
-        <div
+        <tr
             className="truth-comparison-row"
             role="row"
             data-testid={`truth-model-row-${model.id}`}
             data-model-id={model.id}
         >
-            <div className="truth-model-cell" role="cell">
-                <ModelName accent={accent} className="truth-model-name" title={model.label}>
-                    {model.label}
-                </ModelName>
-                <RecentResults model={model} cells={cells} />
-            </div>
-            <div
+            <td className="truth-model-cell" role="cell">
+                <div className="truth-model-cell-content truth-comparison-cell-content">
+                    <ModelName accent={accent} className="truth-model-name" title={model.label}>
+                        {model.label}
+                    </ModelName>
+                    <RecentResults model={model} cells={cells} />
+                </div>
+            </td>
+            <td
                 className="truth-token-cell"
                 role="cell"
                 data-testid={`truth-cumulative-${model.id}`}
@@ -857,31 +834,33 @@ const ModelComparisonRow = ({
                 title="Completion/output tokens only. Provider usage is preferred; ~ marks streamed character estimates."
             >
                 <span className="truth-metric-value">{`${model.tokenEstimate && cumulative !== undefined ? '~' : ''}${formatCount(cumulative)}`}</span>
-            </div>
-            <div
+            </td>
+            <td
                 className="truth-question-cell"
                 role="cell"
                 data-testid={`truth-current-tokens-${model.id}`}
                 data-mobile-label="This question"
                 title="Current-question completion/output tokens and duration when available."
             >
-                <span className="truth-current-token">
-                    {active && currentTokens !== undefined
-                        ? `+${model.currentTokenEstimate ? '~' : ''}${formatCount(currentTokens)}`
-                        : currentTokens !== undefined
-                          ? `${model.currentTokenEstimate ? '~' : ''}${formatCount(currentTokens)}`
-                          : '—'}
-                </span>
-                <span className="truth-question-caption">
-                    {currentDuration !== undefined
-                        ? `${formatElapsedMs(currentDuration)} · output tokens`
-                        : 'output tokens'}
-                </span>
-            </div>
-            <div className="truth-result-cell-column" role="cell">
+                <div className="truth-question-cell-content truth-comparison-cell-content">
+                    <span className="truth-current-token">
+                        {active && currentTokens !== undefined
+                            ? `+${model.currentTokenEstimate ? '~' : ''}${formatCount(currentTokens)}`
+                            : currentTokens !== undefined
+                              ? `${model.currentTokenEstimate ? '~' : ''}${formatCount(currentTokens)}`
+                              : '—'}
+                    </span>
+                    <span className="truth-question-caption">
+                        {currentDuration !== undefined
+                            ? `${formatElapsedMs(currentDuration)} · output tokens`
+                            : 'output tokens'}
+                    </span>
+                </div>
+            </td>
+            <td className="truth-result-cell-column" role="cell" data-mobile-label="Result">
                 <span className="truth-result-status" data-testid={`truth-status-${model.id}`}>{inferredStatus}</span>
-            </div>
-            <div
+            </td>
+            <td
                 className="truth-elapsed-cell"
                 role="cell"
                 data-testid={`truth-elapsed-${model.id}`}
@@ -889,16 +868,20 @@ const ModelComparisonRow = ({
                 data-elapsed-kind={elapsedFinal ? 'wall' : 'recorded'}
                 title={elapsedFinal ? 'Runner-measured wall elapsed time for this model' : 'Sum of completed question durations; not a ticking wall clock'}
             >
-                <span className="truth-elapsed-value">{formatElapsedMs(elapsed)}</span>
-                <span className="truth-elapsed-caption">{elapsedCaption}</span>
-            </div>
-            <div className="truth-accuracy-cell" role="cell" data-testid={`truth-accuracy-${model.id}`} data-mobile-label="Accuracy">
-                <strong className="truth-accuracy-value" data-accuracy={total > 0 ? (correctCount / total) * 100 : 0} aria-label={`${accuracy} accuracy`}>
-                    {accuracy}
-                </strong>
-                <span className="truth-accuracy-detail">{correctCount} / {total}</span>
-            </div>
-        </div>
+                <div className="truth-elapsed-cell-content truth-comparison-cell-content">
+                    <span className="truth-elapsed-value">{formatElapsedMs(elapsed)}</span>
+                    <span className="truth-elapsed-caption">{elapsedCaption}</span>
+                </div>
+            </td>
+            <td className="truth-accuracy-cell" role="cell" data-testid={`truth-accuracy-${model.id}`} data-mobile-label="Accuracy">
+                <div className="truth-accuracy-cell-content truth-comparison-cell-content">
+                    <strong className="truth-accuracy-value" data-accuracy={total > 0 ? (correctCount / total) * 100 : 0} aria-label={`${accuracy} accuracy`}>
+                        {accuracy}
+                    </strong>
+                    <span className="truth-accuracy-detail">{correctCount} / {total}</span>
+                </div>
+            </td>
+        </tr>
     );
 };
 
@@ -938,8 +921,9 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
     const total = catalog.tasks.length;
     const emptySuite = total === 0;
 
-    // Resolve an explicit header request by stable ID first, then loaded-order
-    // ordinal. With no explicit request, use each model's own activity.
+    // Resolve an explicit progress request by stable ID first, then loaded-order
+    // ordinal. With no explicit request, use each model's own activity for the
+    // app-bar counter and per-model row fallback; no standalone task header remains.
     const hasExplicitHeader =
         currentTask !== undefined ||
         currentQuestionOrdinal !== undefined ||
@@ -999,8 +983,8 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
             return [model.id, cells] as const;
         }),
     );
-    // Only explicit header copy remains; discovered question/category counts
-    // stay in the catalog and settings rather than duplicating the board header.
+    // The app-bar subtitle is suite metadata only. Question progress stays in
+    // the global counter and comparison cells, not a standalone task header.
     const headerSubtitle =
         subtitle ??
         suiteSubtitle ??
@@ -1078,25 +1062,8 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                     </HeaderActions>
                 </HeaderBar>
 
-                {/* Keep the active-task breadcrumb/title intact, but omit the
-                    idle fallback area; an empty suite retains its own heading. */}
-                {activeTask || emptySuite ? (
-                    <TaskHeader className="truth-task-header">
-                        {activeTask ? (
-                            <Breadcrumb className="truth-breadcrumb" aria-label="Breadcrumb">
-                                {`${activeTask.categoryTitle ?? activeTask.category} / #${activeTask.id}`}
-                            </Breadcrumb>
-                        ) : null}
-                        <TaskTitle className="truth-task-title">
-                            {activeTask ? activeTask.title : 'No questions discovered'}
-                        </TaskTitle>
-                        {activeTask ? (
-                            <div className="truth-task-meta">
-                                <span>{`Question ${displayOrdinal} of ${total}`}</span>
-                            </div>
-                        ) : null}
-                    </TaskHeader>
-                ) : null}
+                {/* The active-question context is intentionally omitted from
+                    the main cards; the app-bar counter remains the progress indicator. */}
 
                 <ComparisonCard className="truth-comparison-card" aria-labelledby="truth-comparison-title">
                     <PanelHeader className="truth-panel-header">
@@ -1104,37 +1071,51 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                             <PanelTitle id="truth-comparison-title">Model comparison</PanelTitle>
                         </div>
                     </PanelHeader>
-                    <div className="truth-comparison-table" role="table" aria-label="Model comparison">
-                        <div className="truth-comparison-header" role="row">
-                            <div role="columnheader">Model</div>
-                            <div role="columnheader">Cumulative tokens</div>
-                            <div role="columnheader">This question</div>
-                            <div role="columnheader">Result</div>
-                            <div role="columnheader">Elapsed</div>
-                            <div role="columnheader">Accuracy</div>
-                        </div>
-                        {models.length === 0 ? (
-                            <div role="row">
-                                <div role="cell" aria-colspan={6}>
-                                    <EmptyState className="truth-comparison-empty" role="status">
-                                        No models selected. Choose a model to compare benchmark results.
-                                    </EmptyState>
-                                </div>
-                            </div>
-                        ) : (
-                            models.map((model, index) => (
-                                <ModelComparisonRow
-                                    key={model.id}
-                                    model={model}
-                                    index={index}
-                                    cells={cellsByModel.get(model.id) ?? []}
-                                    catalog={catalog}
-                                    currentOrdinal={models.length === 1 && (runStatus === 'running' || runStatus === 'idle') ? displayOrdinal : 0}
-                                    runStatus={runStatus}
-                                />
-                            ))
-                        )}
-                    </div>
+                    {/* A semantic table gives the header and every body row the
+                        same six column tracks; the colgroup is the shared layout contract. */}
+                    <table className="truth-comparison-table" role="table" aria-label="Model comparison">
+                        <colgroup>
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                        </colgroup>
+                        <thead>
+                            <tr className="truth-comparison-header" role="row">
+                                <th scope="col" role="columnheader">Model</th>
+                                <th scope="col" role="columnheader">Cumulative tokens</th>
+                                <th scope="col" role="columnheader">This question</th>
+                                <th scope="col" role="columnheader">Result</th>
+                                <th scope="col" role="columnheader">Elapsed</th>
+                                <th scope="col" role="columnheader">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {models.length === 0 ? (
+                                <tr role="row">
+                                    <td role="cell" colSpan={6}>
+                                        <EmptyState className="truth-comparison-empty" role="status">
+                                            No models selected. Choose a model to compare benchmark results.
+                                        </EmptyState>
+                                    </td>
+                                </tr>
+                            ) : (
+                                models.map((model, index) => (
+                                    <ModelComparisonRow
+                                        key={model.id}
+                                        model={model}
+                                        index={index}
+                                        cells={cellsByModel.get(model.id) ?? []}
+                                        catalog={catalog}
+                                        currentOrdinal={models.length === 1 && (runStatus === 'running' || runStatus === 'idle') ? displayOrdinal : 0}
+                                        runStatus={runStatus}
+                                    />
+                                ))
+                            )}
+                        </tbody>
+                    </table>
                 </ComparisonCard>
 
                 <ResultsCard className="truth-results-card" aria-labelledby="truth-results-title">
@@ -1154,7 +1135,10 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                     <ResultsScroll className="truth-results-scroll">
                         {catalog.categories.length === 0 ? (
                             <EmptyState className="truth-results-empty" role="status">
-                                No questions discovered. Inject a suite with tasks to populate question results.
+                                {/* Keep the empty-suite heading inside its results card
+                                    after removing the standalone task header. */}
+                                <PanelTitle>No questions discovered</PanelTitle>
+                                <span>No questions discovered. Inject a suite with tasks to populate question results.</span>
                             </EmptyState>
                         ) : (
                             <ResultsGrid className="truth-results-grid">
