@@ -5,10 +5,16 @@ import { extractScienceAnswer, gradeScienceResponse } from './science-grader';
 import { TRUTH_SUITE, TRUTH_TASKS } from './tasks';
 import type { TruthInstructionConstraint, TruthInstructionTask, TruthScienceGrader } from './types';
 
+const instructionTasks = TRUTH_TASKS.filter((candidate) => candidate.category === 'instructions');
+
+// Legacy numeric positions are test-only migration aids; production IDs are
+// stable strings owned by the discovered plugin.
 const task = (id: number): TruthInstructionTask => {
-    const found = TRUTH_TASKS.find((candidate) => candidate.id === id);
-    if (!found || found.category !== 'instruction') throw new Error(`Missing instruction task ${id}`);
-    return found;
+    const found = instructionTasks[id - 151];
+    if (!found || found.category !== 'instructions' || found.grader.type !== 'instruction') {
+        throw new Error(`Missing instruction task ${id}`);
+    }
+    return found as TruthInstructionTask;
 };
 
 const PLACEHOLDER_REWRITES: Readonly<Record<number, string>> = {
@@ -182,15 +188,18 @@ describe('independent review regressions', () => {
     });
 
     it('labels the CRT and arithmetic-sequence math items by reasoning demand', () => {
-        const crt = TRUTH_TASKS.find((candidate) => candidate.id === 13);
-        const sequence = TRUTH_TASKS.find((candidate) => candidate.id === 41);
+        const mathTasks = TRUTH_TASKS.filter((candidate) => candidate.category === 'math');
+        const crt = mathTasks[12];
+        const sequence = mathTasks[40];
         expect(crt?.difficulty).toBe('Medium');
         expect(sequence?.difficulty).toBe('Easy');
     });
 
     it('uses audited science difficulty labels and explicit non-GPQA provenance', () => {
         const science = TRUTH_TASKS.filter((candidate) => candidate.category === 'science');
-        expect(science.filter((candidate) => candidate.difficulty === 'Medium').map((candidate) => candidate.id)).toEqual([
+        expect(science.filter((candidate) => candidate.difficulty === 'Medium').map((candidate) =>
+            101 + science.indexOf(candidate),
+        )).toEqual([
             115, 123, 124, 128, 132, 139, 144, 148,
         ]);
         expect(science.filter((candidate) => candidate.difficulty === 'Hard')).toEqual([]);
@@ -203,10 +212,10 @@ describe('independent review regressions', () => {
     });
 
     it('has fifty independently composed instruction tasks', () => {
-        const composed = TRUTH_TASKS.filter((candidate) =>
-            candidate.category === 'instruction' && candidate.grader.constraints.length >= 2,
+        const composed = instructionTasks.filter((candidate) =>
+            candidate.grader.type === 'instruction' && candidate.grader.constraints.length >= 2,
         );
-        expect(composed.map((candidate) => candidate.id)).toEqual(
+        expect(composed.map((candidate) => 151 + instructionTasks.indexOf(candidate))).toEqual(
             Array.from({ length: 50 }, (_, index) => 151 + index),
         );
     });

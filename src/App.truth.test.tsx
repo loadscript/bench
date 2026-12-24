@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
+import { TRUTH_TASKS } from './truth/tasks';
 
 const completionBodies: Array<Record<string, unknown>> = [];
 
@@ -46,7 +47,7 @@ afterEach(() => {
 });
 
 describe('App Truth integration', () => {
-    it('mounts the real board and executes all 200 local tasks without auto-run', async () => {
+    it('mounts the discovered board and executes every local task without auto-run', async () => {
         installProvider();
         render(<App />);
 
@@ -71,7 +72,7 @@ describe('App Truth integration', () => {
             timeout: 30000
         });
 
-        expect(completionBodies).toHaveLength(200);
+        expect(completionBodies).toHaveLength(TRUTH_TASKS.length);
         expect(completionBodies[0]).toEqual(
             expect.objectContaining({
                 model: 'mock-alpha',
@@ -84,15 +85,17 @@ describe('App Truth integration', () => {
                 stream_options: { include_usage: true }
             })
         );
-        expect(completionBodies[199]).toEqual(expect.objectContaining({ seed: 1199 }));
+        expect(completionBodies[TRUTH_TASKS.length - 1]).toEqual(
+            expect.objectContaining({ seed: 1000 + TRUTH_TASKS.length - 1 })
+        );
         const cells = document.querySelectorAll('[data-truth-cell="true"]');
-        expect(cells).toHaveLength(200);
+        expect(cells).toHaveLength(TRUTH_TASKS.length);
         expect(Array.from(cells).map((cell) => cell.getAttribute('data-state'))).toEqual(
-            Array.from({ length: 200 }, () => 'limit')
+            Array.from({ length: TRUTH_TASKS.length }, () => 'limit')
         );
         expect(screen.getByTestId('truth-accuracy-mock-alpha').textContent).toContain('0%');
-        expect(screen.getByTestId('truth-accuracy-mock-alpha').textContent).toContain('0 / 200');
-        expect(screen.getByTestId('truth-cumulative-mock-alpha').textContent).toBe('200');
+        expect(screen.getByTestId('truth-accuracy-mock-alpha').textContent).toContain(`0 / ${TRUTH_TASKS.length}`);
+        expect(screen.getByTestId('truth-cumulative-mock-alpha').textContent).toBe(String(TRUTH_TASKS.length));
     }, 40000);
 
     it('keeps the provider URL and Load Models flow available from settings', async () => {

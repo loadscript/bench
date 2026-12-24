@@ -62,8 +62,11 @@ export type BenchGeneration = {
 // what makes each request a pure suffix append of the previous
 // prompt+response (the only shape per-lane retained-KV engines can reuse).
 export type BenchMessage = {
-    role: 'user' | 'assistant' | 'system';
+    role: 'user' | 'assistant' | 'system' | 'tool';
     content: string;
+    /** Optional tool routing metadata used by conversation-capable providers. */
+    name?: string;
+    toolCallId?: string;
 };
 
 // Minimal model adapter the benchmark engine runs against.
@@ -93,6 +96,8 @@ export type BenchProvider = {
     // scenario — agentic continuation requires resending the accumulated
     // history every turn. Omitted = single-prompt-only provider; the
     // conversation scenario reports the model as unsupported and settles.
+    // Truth tool calls use textual JSON in `BenchGeneration.content`; native
+    // provider `tool_calls` and SSE transport changes are deliberately separate.
     generateConversation?: (
         messages: BenchMessage[],
         onUpdate?: (chunk: string) => void,

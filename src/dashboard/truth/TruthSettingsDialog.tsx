@@ -176,6 +176,11 @@ export interface TruthSettingsDialogProps {
     providerLoading?: boolean;
     onProviderUrlChange?: (url: string) => void;
     onLoadModels?: () => void;
+    /** Discovered suite copy; counts come from the actual injected subset. */
+    suiteName?: string;
+    suiteDescription?: string;
+    questionCount?: number;
+    categoryCount?: number;
 }
 
 /** Operator settings; model/endpoint edits write through immediately. */
@@ -190,7 +195,11 @@ export function TruthSettingsDialog({
     providerError,
     providerLoading = false,
     onProviderUrlChange,
-    onLoadModels
+    onLoadModels,
+    suiteName = 'Discovered plugin suite',
+    suiteDescription,
+    questionCount,
+    categoryCount
 }: TruthSettingsDialogProps) {
     const [draft, setDraft] = React.useState<Record<keyof TruthGenerationSettings, string>>(() => ({
         temperature: String(settings.temperature),
@@ -347,12 +356,21 @@ export function TruthSettingsDialog({
 
                 <Section aria-label="Suite and metric notes">
                     <Note>
-                        Original generated Truth-inspired suite — not the official Truth 200 and not
-                        score-comparable to the Reddit post.
+                        {`${suiteName} — ${
+                            questionCount === undefined
+                                ? 'the discovered question set'
+                                : `${questionCount} discovered ${questionCount === 1 ? 'question' : 'questions'}`
+                        }${
+                            categoryCount === undefined
+                                ? ''
+                                : ` across ${categoryCount} ${categoryCount === 1 ? 'category' : 'categories'}`
+                        }.`}
                     </Note>
+                    {suiteDescription ? <Note>{suiteDescription}</Note> : null}
+                    <Note>Quick = 1 attempt per discovered question.</Note>
                     <Note>
-                        Quick = 1 attempt per task. Coding tasks execute time-limited browser JavaScript
-                        tests; they are not Python LiveCodeBench.
+                        Elapsed wall time is reported by the runner per model. Category elapsed is the
+                        sum of completed question durations; detail duration remains per question.
                     </Note>
                     <Note>
                         Metrics use completion/output tokens only. Provider-reported usage is preferred;

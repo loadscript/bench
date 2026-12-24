@@ -19,8 +19,8 @@ const normalizeCodeSource = (source: string): string => source
     .replace(/^\s*export\s+(?=(?:async\s+)?function\b|const\b|let\b|var\b|class\b)/gm, '')
     .replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, '');
 
-/** Extract the final fenced JS/TS block, rejecting other or missing languages. */
-export function extractLastCodeBlock(response: string): string | undefined {
+/** Extract the final fenced block, optionally restricted to one language. */
+export function extractLastCodeBlock(response: string, requestedLanguage?: string): string | undefined {
     if (typeof response !== 'string') return undefined;
     const fenceMarkers = [...response.matchAll(/```/g)];
     // An unmatched final fence must not fall back to an earlier valid block.
@@ -29,8 +29,24 @@ export function extractLastCodeBlock(response: string): string | undefined {
     const last = fences[fences.length - 1];
     if (!last) return undefined;
     const language = last[1].trim().toLowerCase();
-    if (!JAVASCRIPT_LANGUAGES.has(language)) return undefined;
+    const requested = requestedLanguage?.trim().toLowerCase();
+    const aliases: Record<string, readonly string[]> = {
+        javascript: ['js', 'javascript'],
+        typescript: ['ts', 'typescript'],
+        python: ['py', 'python'],
+        rust: ['rs', 'rust'],
+        java: ['java'],
+    };
+    const accepted = requested
+        ? aliases[requested] ?? [requested]
+        : [...JAVASCRIPT_LANGUAGES];
+    if (!accepted.includes(language)) return undefined;
     return last[2];
+}
+
+/** Language-specific extraction used by plugin graders and external runtimes. */
+export function extractLanguageCodeBlock(response: string, language: string): string | undefined {
+    return extractLastCodeBlock(response, language);
 }
 
 /** Deep equality for the JSON-like values used by grader-only functional tests. */

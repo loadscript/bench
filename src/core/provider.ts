@@ -19,7 +19,7 @@
 
 import { isObject, isString } from '@presource/core';
 import { LOCAL_AREA_NETWORK_HOST_NAME, LOCAL_AREA_NETWORK_PROVIDER_PORT } from '@config/environment';
-import type { BenchGenerationOptions } from './types';
+import type { BenchGenerationOptions, BenchMessage } from './types';
 
 // Assembled provider origin: http://<LAN host>:<PROVIDER port>. The provider
 // service owns the /providers/private/v1 route prefix
@@ -104,7 +104,7 @@ const streamCompletion = async (
     doFetch: typeof fetch,
     baseUrl: string,
     model: string,
-    messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
+    messages: BenchMessage[],
     onUpdate?: (chunk: string) => void,
     signal?: AbortSignal,
     sampling?: BenchGenerationOptions

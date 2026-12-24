@@ -11,7 +11,7 @@ import type { TruthCodeRuntime } from './types';
 
 const mathTask = TRUTH_TASKS[0];
 const scienceTask = TRUTH_TASKS.find((task) => task.category === 'science');
-const codingTask = TRUTH_TASKS.find((task) => task.category === 'coding');
+const codingTask = TRUTH_TASKS.find((task) => task.category === 'javascript' && task.grader.type === 'coding');
 
 if (!mathTask || !scienceTask || !codingTask) throw new Error('Missing focused task fixtures');
 if (scienceTask.grader.type !== 'science') throw new Error('Science grader mismatch');

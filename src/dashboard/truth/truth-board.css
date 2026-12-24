@@ -155,9 +155,10 @@
 .truth-comparison-header,
 .truth-comparison-row {
     display: grid;
-    grid-template-columns: minmax(190px, 1.45fr) minmax(110px, 0.8fr) minmax(150px, 1fr) minmax(135px, 0.95fr) minmax(110px, 0.72fr);
+    /* Model, tokens, current question, result, elapsed, accuracy. */
+    grid-template-columns: minmax(170px, 1.35fr) minmax(100px, 0.75fr) minmax(140px, 0.95fr) minmax(125px, 0.9fr) minmax(115px, 0.8fr) minmax(100px, 0.7fr);
     align-items: center;
-    gap: 20px;
+    gap: 16px;
 }
 
 .truth-comparison-header {
@@ -187,6 +188,7 @@
 .truth-token-cell,
 .truth-question-cell,
 .truth-result-cell-column,
+.truth-elapsed-cell,
 .truth-accuracy-cell {
     min-width: 0;
 }
@@ -283,6 +285,33 @@
     line-height: 1.2;
 }
 
+.truth-elapsed-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+}
+
+.truth-elapsed-value,
+.truth-result-model-elapsed {
+    color: #d6e3e6;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.truth-elapsed-value {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.truth-elapsed-caption {
+    color: #71818a;
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .truth-result-cell-column {
     display: flex;
     flex-direction: column;
@@ -333,6 +362,7 @@
 
 .truth-token-cell::before,
 .truth-question-cell::before,
+.truth-elapsed-cell::before,
 .truth-accuracy-cell::before {
     display: none;
     color: #71818a;
@@ -389,6 +419,23 @@
     color: #c084fc;
 }
 
+.truth-legend-item--running {
+    color: #b8fff0;
+}
+
+.truth-legend-item--pending {
+    color: #71818a;
+}
+
+.truth-legend-pending {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #26343a;
+    border-radius: 2px;
+    background: #111a20;
+}
+
 .truth-category-heading-row {
     display: flex;
     align-items: flex-start;
@@ -408,6 +455,14 @@
     line-height: 1.25;
     font-weight: 650;
     letter-spacing: -0.01em;
+}
+
+.truth-category-section {
+    display: block;
+    margin-top: 4px;
+    color: #71818a;
+    font-size: 10px;
+    line-height: 1.3;
 }
 
 .truth-category-range {
@@ -443,19 +498,16 @@
 }
 
 .truth-difficulty-segment--easy {
-    flex: 12;
     border-color: #285c52;
     color: #8ff5df;
 }
 
 .truth-difficulty-segment--medium {
-    flex: 15;
     border-color: #6b5730;
     color: #fbbf24;
 }
 
 .truth-difficulty-segment--hard {
-    flex: 23;
     border-color: #6b3940;
     color: #fb7185;
 }
@@ -488,6 +540,25 @@
     height: 100%;
     border-radius: 1px;
     background-color: inherit;
+}
+
+.truth-result-cell {
+    position: relative;
+}
+
+.truth-result-cell-elapsed {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: inherit;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 7px;
+    line-height: 1;
+    pointer-events: none;
+    white-space: nowrap;
 }
 
 .truth-result-cell--pending {
@@ -548,7 +619,7 @@
     background: #35434a;
 }
 
-/* The comparison becomes a labelled stack instead of squeezing five columns. */
+/* The comparison becomes a labelled stack instead of squeezing six columns. */
 @media (max-width: 899px) {
     .truth-comparison-header {
         display: none;
@@ -576,11 +647,13 @@
     .truth-token-cell,
     .truth-question-cell,
     .truth-result-cell-column,
+    .truth-elapsed-cell,
     .truth-accuracy-cell {
         width: 100%;
     }
 
     .truth-question-cell,
+    .truth-elapsed-cell,
     .truth-accuracy-cell {
         align-items: flex-start;
         text-align: left;
@@ -598,6 +671,7 @@
 
     .truth-token-cell::before,
     .truth-question-cell::before,
+    .truth-elapsed-cell::before,
     .truth-accuracy-cell::before {
         content: attr(data-mobile-label);
         display: block;
@@ -623,7 +697,7 @@
 
     .truth-result-model-row {
         /* Emotion's min-width: 0 must not defeat the narrow scroll track. */
-        min-width: 600px !important;
+        min-width: 820px !important;
     }
 
     .truth-cell-track {

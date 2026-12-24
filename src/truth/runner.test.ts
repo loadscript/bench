@@ -9,8 +9,8 @@ import {
 import type { TruthCodingTask, TruthMathTask } from './types';
 import { createLocalTruthCodeRuntime } from './code-runtime';
 
-const mathTask = (id: number): TruthMathTask => ({
-    id,
+const mathTask = (id: string | number): TruthMathTask => ({
+    id: String(id),
     sectionLabel: 'Math · AIME-style',
     title: `Math task ${id}`,
     prompt: `Return four for task ${id}.`,
@@ -68,7 +68,7 @@ describe('TruthSuiteRunner', () => {
         expect(results).toEqual([
             {
                 modelId: 'alpha',
-                taskId: 1,
+                taskId: '1',
                 state: 'correct',
                 response: '\\boxed{4}',
                 reasoning: '12345678',
@@ -80,7 +80,7 @@ describe('TruthSuiteRunner', () => {
             },
             {
                 modelId: 'alpha',
-                taskId: 2,
+                taskId: '2',
                 state: 'correct',
                 response: '\\boxed{4}',
                 reasoning: '12345678',
@@ -111,12 +111,12 @@ describe('TruthSuiteRunner', () => {
 
     it('executes coding responses through the real local JavaScript test runtime', async () => {
         const codingTask: TruthCodingTask = {
-            id: 51,
+            id: 'javascript-051',
             sectionLabel: 'Coding · Algorithms',
             title: 'Double a number',
             prompt: 'Return a JavaScript function named double.',
             difficulty: 'Easy',
-            category: 'coding',
+            category: 'javascript',
             grader: {
                 type: 'coding',
                 functionName: 'double',
@@ -142,7 +142,7 @@ describe('TruthSuiteRunner', () => {
         expect(results).toEqual([
             {
                 modelId: 'coder',
-                taskId: 51,
+                taskId: 'javascript-051',
                 state: 'correct',
                 response: '```js\nfunction double(value) { return value * 2; }\n```',
                 gradeDetail: 'All 1 grader-only functional test(s) passed for double.',
@@ -175,7 +175,7 @@ describe('TruthSuiteRunner', () => {
         expect(results).toEqual([
             {
                 modelId: 'alpha',
-                taskId: 1,
+                taskId: '1',
                 state: 'limit',
                 response: '\\boxed{4}',
                 gradeDetail: 'Generation reached the token limit; the response was not graded.',
@@ -209,7 +209,7 @@ describe('TruthSuiteRunner', () => {
 
         expect(results[0]).toEqual({
             modelId: 'alpha',
-            taskId: 1,
+            taskId: '1',
             state: 'error',
             response: '',
             durationMs: 0,
@@ -217,7 +217,7 @@ describe('TruthSuiteRunner', () => {
         });
         expect(results[1]).toEqual({
             modelId: 'alpha',
-            taskId: 2,
+            taskId: '2',
             state: 'correct',
             response: '\\boxed{4}',
             gradeDetail: 'The final boxed integer 4 matches.',

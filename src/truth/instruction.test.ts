@@ -210,8 +210,9 @@ const INSTRUCTION_FIXTURES: Readonly<Record<number, string>> = {
 
 describe('all instruction tasks', () => {
     it('returns explanatory incorrect results through the public grader', async () => {
-        const containsTask = TRUTH_TASKS.find((task) => task.id === 152);
-        const jsonTask = TRUTH_TASKS.find((task) => task.id === 191);
+        const instructionTasks = TRUTH_TASKS.filter((task) => task.category === 'instructions');
+        const containsTask = instructionTasks[1];
+        const jsonTask = instructionTasks[40];
         if (!containsTask || !jsonTask) throw new Error('Missing instruction tasks');
         expect(await gradeTruthTask(containsTask, 'Lantern spice')).toEqual({
             status: 'incorrect',
@@ -224,7 +225,7 @@ describe('all instruction tasks', () => {
     });
 
     it('rejects empty output for every instruction task', async () => {
-        const tasks = TRUTH_TASKS.filter((task) => task.category === 'instruction');
+        const tasks = TRUTH_TASKS.filter((task) => task.category === 'instructions');
         expect(tasks).toHaveLength(50);
         for (const task of tasks) {
             expect(await gradeTruthTask(task, '')).toEqual({
@@ -236,11 +237,12 @@ describe('all instruction tasks', () => {
 
     it('has 50 known-good responses and grades every one correctly', async () => {
         expect(Object.keys(INSTRUCTION_FIXTURES)).toHaveLength(50);
-        const tasks = TRUTH_TASKS.filter((task) => task.category === 'instruction');
+        const tasks = TRUTH_TASKS.filter((task) => task.category === 'instructions');
         expect(tasks).toHaveLength(50);
-        for (const task of tasks) {
-            const response = INSTRUCTION_FIXTURES[task.id];
-            if (response === undefined) throw new Error(`Missing instruction fixture ${task.id}`);
+        for (const [index, task] of tasks.entries()) {
+            const legacyId = 151 + index;
+            const response = INSTRUCTION_FIXTURES[legacyId];
+            if (response === undefined) throw new Error(`Missing instruction fixture ${legacyId}`);
             const result = await gradeTruthTask(task, response);
             expect(result).toEqual({
                 status: 'correct',

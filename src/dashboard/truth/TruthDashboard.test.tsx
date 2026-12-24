@@ -6,57 +6,62 @@ import type { BenchGeneration, BenchProvider } from '../../core/types';
 import { BenchContextProvider } from '../context';
 import { createModelBench } from '../framework/model-kit';
 import type { BenchPlugin } from '../framework/types';
-import type { TruthMathTask } from '../../truth/types';
+import type { TruthMathTask, TruthSuiteMetadata, TruthTask } from '../../truth/types';
+import { TRUTH_SUITE } from '../../truth/tasks';
 import { TruthDashboard } from './TruthDashboard';
 
-const mathTask = (id: number): TruthMathTask => ({
+const mathTask = (id: string): TruthMathTask => ({
     id,
     sectionLabel: 'Math · AIME-style',
     title: `Integration math ${id}`,
     prompt: `Integration prompt ${id}: return four.`,
     difficulty: 'Easy',
     category: 'math',
-    grader: { type: 'math', answer: 4 }
+    grader: { type: 'math', answer: 4 },
 });
-const tasks = [mathTask(1), mathTask(2)];
+const tasks: readonly TruthTask[] = [mathTask('math-1'), mathTask('math-2')];
 
 const plugin = (
     id: string,
     label: string,
     generate: BenchProvider['generate'],
-    endpoint = `http://${id}.local/v1`
+    endpoint = `http://${id}.local/v1`,
 ): BenchPlugin =>
     createModelBench({
         id,
         label,
         prompt: 'unused legacy prompt',
         baseUrl: endpoint,
-        createProvider: () => ({ model: id, generate })
+        createProvider: () => ({ model: id, generate }),
     });
 
 const correctGeneration = async (
     _prompt: string,
-    onUpdate?: (chunk: string) => void
+    onUpdate?: (chunk: string) => void,
 ): Promise<BenchGeneration> => {
     onUpdate?.('\\boxed{4}');
     return {
         content: '\\boxed{4}',
         finishReason: 'stop',
-        usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 }
+        usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 },
     };
 };
 
-const renderDashboard = (plugins: BenchPlugin[]) =>
+const renderDashboard = (
+    plugins: BenchPlugin[],
+    injectedTasks: readonly TruthTask[] = tasks,
+    injectedSuite?: TruthSuiteMetadata,
+) =>
     render(
         <BenchContextProvider
             data={{
                 selectedPluginIds: plugins.map((entry) => entry.id),
                 modelSelectionTouched: true,
-                targets: {}
+                targets: {},
             }}
         >
-            <TruthDashboard plugins={plugins} tasks={tasks} />
-        </BenchContextProvider>
+            <TruthDashboard plugins={plugins} tasks={injectedTasks} suite={injectedSuite} />
+        </BenchContextProvider>,
     );
 
 afterEach(() => {
@@ -65,18 +70,21 @@ afterEach(() => {
     delete (globalThis as { fetch?: unknown }).fetch;
 });
 
-describe('TruthDashboard integration', () => {
-    it('grades every selected model response into the fixed 200-cell matrix and inspects it', async () => {
+describe('TruthDashboard dynamic integration', () => {
+    it('runs every selected model over an injected uneven catalog and inspects string IDs', async () => {
         const alphaGenerate = vi.fn(correctGeneration);
         const betaGenerate = vi.fn(correctGeneration);
         renderDashboard([
             plugin('alpha', 'Alpha', alphaGenerate),
-            plugin('beta', 'Beta', betaGenerate)
+            plugin('beta', 'Beta', betaGenerate),
         ]);
 
         expect(screen.getByTestId('truth-board')).toBeTruthy();
-        expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(400);
-        expect(screen.getByRole('button', { name: 'Run benchmark' })).toBeTruthy();
+        expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(4);
+        expect(screen.getByTestId('truth-category-math')).toBeTruthy();
+        expect(screen.queryByTestId('truth-category-science')).toBeNull();
+        expect(alphaGenerate).not.toHaveBeenCalled();
+        expect(betaGenerate).not.toHaveBeenCalled();
 
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
@@ -86,27 +94,73 @@ describe('TruthDashboard integration', () => {
         expect(alphaGenerate).toHaveBeenCalledTimes(2);
         expect(betaGenerate).toHaveBeenCalledTimes(2);
         for (const model of ['alpha', 'beta']) {
-            expect(screen.getByTestId(`truth-cell-${model}-1`).getAttribute('data-state')).toBe('correct');
-            expect(screen.getByTestId(`truth-cell-${model}-2`).getAttribute('data-state')).toBe('correct');
-            expect(screen.getByTestId(`truth-cell-${model}-3`).getAttribute('data-state')).toBe('pending');
-            expect(screen.getByTestId(`truth-accuracy-${model}`).textContent).toContain('1%');
-            expect(screen.getByTestId(`truth-accuracy-${model}`).textContent).toContain('2 / 200');
+            expect(screen.getByTestId(`truth-cell-${model}-math-1`).getAttribute('data-state')).toBe('correct');
+            expect(screen.getByTestId(`truth-cell-${model}-math-2`).getAttribute('data-state')).toBe('correct');
+            expect(screen.getByTestId(`truth-accuracy-${model}`).textContent).toContain('100%');
+            expect(screen.getByTestId(`truth-accuracy-${model}`).textContent).toContain('2 / 2');
             expect(screen.getByTestId(`truth-cumulative-${model}`).textContent).toBe('6');
+            expect(screen.getByTestId(`truth-elapsed-${model}`).getAttribute('data-elapsed-kind')).toBe('wall');
+            expect(screen.getByTestId(`truth-category-elapsed-math-${model}`).textContent).toMatch(/^Recorded elapsed: /);
         }
+        expect(document.querySelectorAll('.truth-comparison-row')).toHaveLength(2);
+        expect(document.querySelectorAll('.truth-result-model-row')).toHaveLength(2);
 
-        fireEvent.click(screen.getByTestId('truth-cell-alpha-1'));
-        expect(screen.getByRole('dialog', { name: /Integration math 1/ })).toBeTruthy();
-        expect(screen.getByText(tasks[0].prompt)).toBeTruthy();
-        expect(screen.getByText('\\boxed{4}')).toBeTruthy();
+        fireEvent.click(screen.getByTestId('truth-cell-alpha-math-1'));
+        expect(screen.getByRole('dialog', { name: /Integration math math-1/ })).toBeTruthy();
+        expect(screen.getByTestId('truth-prompt').textContent).toBe(tasks[0].prompt);
+        expect(screen.getByTestId('truth-output').textContent).toBe('\\boxed{4}');
         expect(screen.getByText('The final boxed integer 4 matches.')).toBeTruthy();
         expect(screen.getByText('Completion tokens: 3 (provider usage)')).toBeTruthy();
+        expect(screen.getByTestId('truth-result-duration').textContent).toMatch(/^Duration: /);
+        expect(screen.getByTestId('truth-result-duration').textContent).not.toBe('Duration: —');
 
         fireEvent.keyDown(document.body, { key: 'Escape' });
         await waitFor(() => expect(screen.queryByTestId('truth-result-dialog')).toBeNull());
 
-        fireEvent.click(screen.getByTestId('truth-cell-alpha-1'));
+        fireEvent.click(screen.getByTestId('truth-cell-alpha-math-1'));
         fireEvent.mouseDown(screen.getByTestId('truth-result-dialog'));
         await waitFor(() => expect(screen.queryByTestId('truth-result-dialog')).toBeNull());
+    });
+
+    it('uses injected suite descriptors for arbitrary category subsets and totals', async () => {
+        const customTasks: TruthTask[] = [
+            { ...mathTask('math-custom'), title: 'Custom math' },
+            { ...mathTask('ts-custom'), category: 'typescript', title: 'Custom TypeScript' },
+            { ...mathTask('ts-second'), category: 'typescript', title: 'Second TypeScript' },
+        ];
+        const customSuite = {
+            name: 'Custom plugin subset',
+            taskCount: 3,
+            tasks: customTasks,
+            categories: [
+                { id: 'typescript', title: 'TypeScript', section: 'TypeScript section', order: 2 },
+                { id: 'math', title: 'Math', section: 'Math section', order: 1 },
+                { id: 'science', title: 'Science', section: 'Unrepresented', order: 3 },
+            ],
+        } as unknown as TruthSuiteMetadata;
+        const alphaGenerate = vi.fn(correctGeneration);
+        const betaGenerate = vi.fn(correctGeneration);
+        renderDashboard(
+            [plugin('alpha', 'Alpha', alphaGenerate), plugin('beta', 'Beta', betaGenerate)],
+            customTasks,
+            customSuite,
+        );
+
+        expect(screen.getByTestId('truth-category-math')).toBeTruthy();
+        expect(screen.getByTestId('truth-category-typescript')).toBeTruthy();
+        expect(screen.queryByTestId('truth-category-science')).toBeNull();
+        expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(6);
+        expect(document.querySelectorAll('.truth-result-model-row')).toHaveLength(4);
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 3');
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
+        });
+        await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
+        expect(alphaGenerate).toHaveBeenCalledTimes(3);
+        expect(betaGenerate).toHaveBeenCalledTimes(3);
+        expect(screen.getByTestId('truth-accuracy-alpha').textContent).toContain('3 / 3');
+        expect(screen.getByTestId('truth-category-elapsed-typescript-alpha')).toBeTruthy();
     });
 
     it('applies settings, routes edited endpoints, and disables Run for an empty selection', async () => {
@@ -120,25 +174,27 @@ describe('TruthDashboard integration', () => {
                     start: (controller) => {
                         controller.enqueue(
                             new TextEncoder().encode(
-                                'data: {"choices":[{"delta":{"content":"\\\\boxed{4}"},"finish_reason":"stop"}],"usage":{"completion_tokens":2}}\n\ndata: [DONE]\n\n'
-                            )
+                                'data: {"choices":[{"delta":{"content":"\\\\boxed{4}"},"finish_reason":"stop"}],"usage":{"completion_tokens":2}}\n\ndata: [DONE]\n\n',
+                            ),
                         );
                         controller.close();
-                    }
+                    },
                 }),
-                { status: 200, headers: { 'Content-Type': 'text/event-stream' } }
+                { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
             );
         }) as unknown as typeof fetch;
 
         renderDashboard([
             plugin('alpha', 'Alpha', alphaGenerate),
-            plugin('beta', 'Beta', betaGenerate, 'http://beta.local/v1')
+            plugin('beta', 'Beta', betaGenerate, 'http://beta.local/v1'),
         ]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Benchmark settings' }));
+        expect(screen.getByText(/2 discovered questions across 1 category/)).toBeTruthy();
+        expect(screen.queryByText(/Truth 200/)).toBeNull();
         fireEvent.click(screen.getByLabelText('Select Alpha'));
         fireEvent.change(screen.getByLabelText('Endpoint for Beta'), {
-            target: { value: 'http://custom.local/v1' }
+            target: { value: 'http://custom.local/v1' },
         });
         fireEvent.change(screen.getByLabelText('Max tokens'), { target: { value: '123' } });
         fireEvent.change(screen.getByLabelText('Temperature'), { target: { value: '0.2' } });
@@ -150,8 +206,8 @@ describe('TruthDashboard integration', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 200');
-        expect(screen.getByRole('heading', { name: 'Integration math 2' })).toBeTruthy();
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 2');
+        expect(screen.getByRole('heading', { name: 'Integration math math-2' })).toBeTruthy();
 
         expect(alphaGenerate).not.toHaveBeenCalled();
         expect(betaGenerate).not.toHaveBeenCalled();
@@ -164,20 +220,20 @@ describe('TruthDashboard integration', () => {
                 top_p: 0.8,
                 max_tokens: 123,
                 seed: 50,
-                n: 1
-            })
+                n: 1,
+            }),
         );
         expect(completions[1].body).toEqual(expect.objectContaining({ seed: 51 }));
-        expect(screen.getByTestId('truth-cell-beta-1').getAttribute('data-state')).toBe('correct');
-        expect(screen.queryByTestId('truth-cell-alpha-1')).toBeNull();
+        expect(screen.getByTestId('truth-cell-beta-math-1').getAttribute('data-state')).toBe('correct');
+        expect(screen.queryByTestId('truth-cell-alpha-math-1')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'Benchmark settings' }));
         fireEvent.click(screen.getByLabelText('Select Beta'));
         await waitFor(() =>
-            expect((screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement).disabled).toBe(true)
+            expect((screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement).disabled).toBe(true),
         );
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Ready'));
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 200');
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 2');
         expect(screen.getByRole('heading', { name: 'No active task' })).toBeTruthy();
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
     });
@@ -193,37 +249,73 @@ describe('TruthDashboard integration', () => {
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
         });
-        await waitFor(() => expect(screen.getByTestId('truth-cell-alpha-1').getAttribute('data-state')).toBe('running'));
+        await waitFor(() => expect(screen.getByTestId('truth-cell-alpha-math-1').getAttribute('data-state')).toBe('running'));
 
         fireEvent.click(screen.getByRole('button', { name: 'Benchmark settings' }));
         fireEvent.click(screen.getByLabelText('Select Alpha'));
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Ready'));
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 200');
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 2');
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
 
         await act(async () => {
             resolveHeld({
                 content: '\\boxed{4}',
                 finishReason: 'stop',
-                usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 }
+                usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 },
             });
             await held;
         });
         expect(screen.getByTestId('truth-run-status').textContent).toBe('Ready');
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 200');
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 2');
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
     });
 
-    it('labels an explicitly demo provider fleet in the Truth subtitle', () => {
+    it('labels a demo fleet with discovered counts rather than a fixed suite description', () => {
         const demoPlugin = {
             ...plugin('demo', 'Demo', correctGeneration),
-            demo: true
+            demo: true,
         };
         renderDashboard([demoPlugin]);
 
         expect(document.querySelector('.truth-header-subtitle')?.textContent).toBe(
-            'DEMO FLEET · synthetic offline providers · Original generated 200-task suite · Quick = 1 attempt · not official Truth 200 · not score-comparable to Reddit'
+            'DEMO FLEET · synthetic offline providers · Discovered plugin suite · 2 questions · 1 category',
         );
+    });
+
+    it('keeps a finished model complete while another model is still running', async () => {
+        let resolveBeta!: (generation: BenchGeneration) => void;
+        const betaHeld = new Promise<BenchGeneration>((resolve) => {
+            resolveBeta = resolve;
+        });
+        const completed: BenchGeneration = {
+            content: '\\boxed{4}',
+            finishReason: 'stop',
+            usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 },
+        };
+        const alphaGenerate = vi.fn(correctGeneration);
+        const betaGenerate = vi.fn((prompt: string, onUpdate?: (chunk: string) => void) =>
+            prompt.includes('Integration prompt math-1:') ? betaHeld : correctGeneration(prompt, onUpdate),
+        );
+        renderDashboard([
+            plugin('alpha', 'Alpha', alphaGenerate),
+            plugin('beta', 'Beta', betaGenerate),
+        ]);
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
+        });
+        await waitFor(() => expect(screen.getByTestId('truth-status-alpha').textContent).toBe('Complete'));
+        expect(screen.getByTestId('truth-run-status').textContent).toBe('Running');
+        expect(screen.getByTestId('truth-status-beta').textContent).toBe('Generating question 1');
+        expect(screen.getByTestId('truth-elapsed-alpha').getAttribute('data-elapsed-kind')).toBe('wall');
+        expect(screen.getByTestId('truth-elapsed-beta').getAttribute('data-elapsed-kind')).toBe('recorded');
+
+        await act(async () => {
+            resolveBeta(completed);
+            await betaHeld;
+        });
+        await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
+        expect(screen.getByTestId('truth-status-beta').textContent).toBe('Complete');
     });
 
     it('uses per-model activity for the matrix and earliest-active header policy', async () => {
@@ -238,55 +330,74 @@ describe('TruthDashboard integration', () => {
         const completed: BenchGeneration = {
             content: '\\boxed{4}',
             finishReason: 'stop',
-            usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 }
+            usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 },
         };
         const alphaGenerate = vi.fn((prompt: string, onUpdate?: (chunk: string) => void) =>
-            prompt.includes('Integration prompt 1:') ? alphaHeld : correctGeneration(prompt, onUpdate)
+            prompt.includes('Integration prompt math-1:') ? alphaHeld : correctGeneration(prompt, onUpdate),
         );
         const betaGenerate = vi.fn((prompt: string, onUpdate?: (chunk: string) => void) =>
-            prompt.includes('Integration prompt 2:') ? betaHeld : correctGeneration(prompt, onUpdate)
+            prompt.includes('Integration prompt math-2:') ? betaHeld : correctGeneration(prompt, onUpdate),
         );
         renderDashboard([
             plugin('alpha', 'Alpha', alphaGenerate),
-            plugin('beta', 'Beta', betaGenerate)
+            plugin('beta', 'Beta', betaGenerate),
         ]);
 
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
         });
         await waitFor(() => {
-            expect(screen.getByTestId('truth-cell-alpha-1').getAttribute('data-state')).toBe('running');
-            expect(screen.getByTestId('truth-cell-beta-2').getAttribute('data-state')).toBe('running');
+            expect(screen.getByTestId('truth-cell-alpha-math-1').getAttribute('data-state')).toBe('running');
+            expect(screen.getByTestId('truth-cell-beta-math-2').getAttribute('data-state')).toBe('running');
         });
 
-        // Alpha is still on task 1 while Beta has already finished task 1 and
-        // is held on task 2. The header chooses the earliest active position.
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('001 / 200');
-        expect(screen.getByRole('heading', { name: 'Integration math 1' })).toBeTruthy();
-        expect(screen.getByTestId('truth-cell-alpha-1').classList.contains('truth-result-cell--current')).toBe(true);
-        expect(screen.getByTestId('truth-cell-alpha-2').getAttribute('data-state')).toBe('pending');
-        expect(screen.getByTestId('truth-cell-beta-1').getAttribute('data-state')).toBe('correct');
-        expect(screen.getByTestId('truth-cell-beta-2').classList.contains('truth-result-cell--current')).toBe(true);
-        expect(screen.getByTestId('truth-status-alpha').textContent).toBe('Generating task 1');
-        expect(screen.getByTestId('truth-status-beta').textContent).toBe('Generating task 2');
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('001 / 2');
+        expect(screen.getByRole('heading', { name: 'Integration math math-1' })).toBeTruthy();
+        expect(screen.getByTestId('truth-cell-alpha-math-1').classList.contains('truth-result-cell--current')).toBe(true);
+        expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-state')).toBe('pending');
+        expect(screen.getByTestId('truth-cell-beta-math-1').getAttribute('data-state')).toBe('correct');
+        expect(screen.getByTestId('truth-cell-beta-math-2').classList.contains('truth-result-cell--current')).toBe(true);
+        expect(screen.getByTestId('truth-status-alpha').textContent).toBe('Generating question 1');
+        expect(screen.getByTestId('truth-status-beta').textContent).toBe('Generating question 2');
 
-        // Complete Beta first, then Alpha. Alpha's queued task 2 then settles;
-        // the settled header retains that latest position instead of resetting.
         await act(async () => {
             resolveBeta(completed);
             await betaHeld;
         });
-        await waitFor(() => expect(screen.getByTestId('truth-cell-beta-2').getAttribute('data-state')).toBe('correct'));
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('001 / 200');
+        await waitFor(() => expect(screen.getByTestId('truth-cell-beta-math-2').getAttribute('data-state')).toBe('correct'));
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('001 / 2');
         await act(async () => {
             resolveAlpha(completed);
             await alphaHeld;
         });
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Complete'));
-        expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 200');
-        expect(screen.getByRole('heading', { name: 'Integration math 2' })).toBeTruthy();
-        expect(screen.getByTestId('truth-cell-alpha-1').getAttribute('data-state')).toBe('correct');
-        expect(screen.getByTestId('truth-cell-alpha-2').getAttribute('data-state')).toBe('correct');
-        expect(screen.getByTestId('truth-cell-beta-2').getAttribute('data-state')).toBe('correct');
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('002 / 2');
+        expect(screen.getByRole('heading', { name: 'Integration math math-2' })).toBeTruthy();
+        expect(screen.getByTestId('truth-cell-alpha-math-1').getAttribute('data-state')).toBe('correct');
+        expect(screen.getByTestId('truth-cell-alpha-math-2').getAttribute('data-state')).toBe('correct');
+        expect(screen.getByTestId('truth-cell-beta-math-2').getAttribute('data-state')).toBe('correct');
+    });
+
+    it('shows the resolved default suite name and provenance in settings', () => {
+        renderDashboard([plugin('alpha', 'Alpha', vi.fn(correctGeneration))]);
+        fireEvent.click(screen.getByRole('button', { name: 'Benchmark settings' }));
+        expect(screen.getByText(`${TRUTH_SUITE.name} — 2 discovered questions across 1 category.`)).toBeTruthy();
+        expect(screen.getByText(TRUTH_SUITE.provenance)).toBeTruthy();
+    });
+
+    it('disables Run and does not auto-run for an empty injected suite', async () => {
+        const generate = vi.fn(correctGeneration);
+        renderDashboard([plugin('alpha', 'Alpha', generate)], []);
+
+        const run = screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement;
+        expect(run.disabled).toBe(true);
+        expect(screen.getByRole('heading', { name: 'No questions discovered' })).toBeTruthy();
+        expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 0');
+        expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
+        await act(async () => {
+            fireEvent.click(run);
+        });
+        expect(generate).not.toHaveBeenCalled();
+        expect(screen.getByTestId('truth-run-status').textContent).toBe('Ready');
     });
 });

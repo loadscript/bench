@@ -71,6 +71,7 @@ import {
 import { PLUGINS } from './plugins';
 import { SCENARIOS } from './scenarios';
 import { TruthDashboard } from './truth/TruthDashboard';
+import type { TruthSuiteMetadata, TruthTask } from '../truth/types';
 
 // Outer shell: light page background, the one full-height flex column
 const DashboardShell = styledComponent('div', {
@@ -166,6 +167,10 @@ export type BenchDashboardProps = {
     // execution header's dropdown). Defaults to the offline default set in
     // dashboard/scenarios (SCENARIOS) — standalone, removable, swappable.
     scenarioFactories?: BenchScenarioFactory[];
+    // Optional Truth plugin-suite injection. Defaults remain TRUTH_SUITE and
+    // TRUTH_TASKS inside TruthDashboard; custom subsets carry their own metadata.
+    truthSuite?: TruthSuiteMetadata;
+    truthTasks?: readonly TruthTask[];
 };
 
 /**
@@ -188,7 +193,9 @@ export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
         providerError,
         providerLoading,
         onProviderUrlChange,
-        onLoadModels
+        onLoadModels,
+        truthSuite,
+        truthTasks
     } = props;
 
     const reportList = reports ?? [];
@@ -228,6 +235,8 @@ export const BenchDashboard = React.memo((props: BenchDashboardProps) => {
                     providerLoading={providerLoading}
                     onProviderUrlChange={onProviderUrlChange}
                     onLoadModels={onLoadModels}
+                    truthSuite={truthSuite}
+                    truthTasks={truthTasks}
                 />
             </BenchContextProvider>
         </Shell>
@@ -247,7 +256,9 @@ function BenchDashboardBody({
     providerError,
     providerLoading,
     onProviderUrlChange,
-    onLoadModels
+    onLoadModels,
+    truthSuite,
+    truthTasks
 }: {
     fleet: BenchPluginFactory[];
     scenarioSet: BenchScenarioFactory[];
@@ -258,6 +269,8 @@ function BenchDashboardBody({
     providerLoading?: boolean;
     onProviderUrlChange?: (url: string) => void;
     onLoadModels?: () => void;
+    truthSuite?: TruthSuiteMetadata;
+    truthTasks?: readonly TruthTask[];
 }) {
     // THEME SYNC: applies the palette for the current mode (default 'system'
     // — follows the OS) and live-follows OS changes while in system mode.
@@ -294,6 +307,8 @@ function BenchDashboardBody({
                 providerLoading={providerLoading}
                 onProviderUrlChange={onProviderUrlChange}
                 onLoadModels={onLoadModels}
+                suite={truthSuite}
+                tasks={truthTasks}
             />
         );
     }
