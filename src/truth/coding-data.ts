@@ -19,7 +19,7 @@ const t = (name: string, args: readonly unknown[], expected: unknown): TruthCode
 // Public example tests in coding.test.ts are test-only and are not corpus
 // metadata; they must not be described as hidden corpus tests.
 export const CODING_TASK_SPECS: readonly CodingTaskSpec[] = [
-    // Easy 51–55: arithmetic and strings.
+    // Arithmetic and strings.
     {
         title: 'Add two numbers', functionName: 'add',
         prompt: 'Implement add(a, b) to return the sum of two numbers. Return a fenced JavaScript code block.',
@@ -50,7 +50,7 @@ export const CODING_TASK_SPECS: readonly CodingTaskSpec[] = [
         tests: [t('positive even', [2], true), t('positive odd', [3], false), t('negative even', [-4], true)],
         solution: 'function isEven(n) { return n % 2 === 0; }',
     },
-    // Easy 56–60: arrays and ranges.
+    // Arrays and ranges.
     {
         title: 'Sum an array', functionName: 'sumArray',
         prompt: 'Implement sumArray(values) to return the sum of every number in values; an empty array sums to zero. Return a fenced JavaScript code block.',
@@ -81,7 +81,7 @@ export const CODING_TASK_SPECS: readonly CodingTaskSpec[] = [
         tests: [t('forward', [1, 4], [1, 2, 3, 4]), t('single', [3, 3], [3]), t('negative', [-1, 1], [-1, 0, 1]), t('descending', [4, 1], [4, 3, 2, 1])],
         solution: 'function range(start, end) { const step = start <= end ? 1 : -1; return Array.from({ length: Math.abs(end - start) + 1 }, (_, i) => start + i * step); }',
     },
-    // Easy 61–62 and medium 63–77.
+    // Strings, search, and array helpers.
     {
         title: 'Capitalize a word', functionName: 'capitalizeWord',
         prompt: 'Implement capitalizeWord(word) to uppercase its first character and lowercase all remaining characters. Return a fenced JavaScript code block.',
@@ -188,7 +188,7 @@ export const CODING_TASK_SPECS: readonly CodingTaskSpec[] = [
         tests: [t('spaces', ['  a   b  '], 'a b'), t('tabs', ['a\t\n b'], 'a b'), t('clean', ['a b'], 'a b')],
         solution: "function normalizeWhitespace(text) { return text.trim().replace(/\\s+/g, ' '); }",
     },
-    // Hard 78–100: algorithms and data structures.
+    // Algorithms and data structures.
     {
         title: 'Fibonacci number', functionName: 'fibonacci',
         prompt: 'Implement fibonacci(n) with fibonacci(0) = 0 and fibonacci(1) = 1. Return a fenced JavaScript code block.',

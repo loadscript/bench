@@ -199,7 +199,7 @@ const normalizeQuestion = (
         sectionLabel,
         title: value.title,
         prompt: value.prompt,
-        difficulty: value.difficulty ?? 'Medium',
+        difficulty: value.difficulty ?? 'Hard',
         category: plugin.id,
         questionId: id,
         ...(value.legacyId !== undefined ? { legacyId: value.legacyId } : {}),

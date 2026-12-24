@@ -69,13 +69,10 @@ describe('plugin-discovered corpus', () => {
         expect(TRUTH_CATEGORY_METADATA).toBe(TRUTH_SUITE.categories);
     });
 
-    it('pins the migrated JavaScript 12 Easy, 15 Medium, and 23 Hard bands', () => {
-        const band = (difficulty: string): number[] => javascriptTasks.flatMap((task, index) =>
-            task.difficulty === difficulty ? [index] : [],
+    it('labels every default-suite task Hard', () => {
+        expect(TRUTH_TASKS.map((task) => task.difficulty)).toEqual(
+            Array.from({ length: TRUTH_TASKS.length }, () => 'Hard'),
         );
-        expect(band('Easy')).toEqual(Array.from({ length: 12 }, (_, index) => index));
-        expect(band('Medium')).toEqual(Array.from({ length: 15 }, (_, index) => index + 12));
-        expect(band('Hard')).toEqual(Array.from({ length: 23 }, (_, index) => index + 27));
     });
 
     it('keeps migrated titles and prompts unique and does not expose solutions', () => {

@@ -187,22 +187,19 @@ describe('independent review regressions', () => {
         expect(counts).toEqual({ A: 13, B: 13, C: 12, D: 12 });
     });
 
-    it('labels the CRT and arithmetic-sequence math items by reasoning demand', () => {
+    it('labels the CRT and arithmetic-sequence math items Hard', () => {
         const mathTasks = TRUTH_TASKS.filter((candidate) => candidate.category === 'math');
         const crt = mathTasks[12];
         const sequence = mathTasks[40];
-        expect(crt?.difficulty).toBe('Medium');
-        expect(sequence?.difficulty).toBe('Easy');
+        expect(crt?.difficulty).toBe('Hard');
+        expect(sequence?.difficulty).toBe('Hard');
     });
 
-    it('uses audited science difficulty labels and explicit non-GPQA provenance', () => {
+    it('labels every science task Hard and keeps explicit non-GPQA provenance', () => {
         const science = TRUTH_TASKS.filter((candidate) => candidate.category === 'science');
-        expect(science.filter((candidate) => candidate.difficulty === 'Medium').map((candidate) =>
-            101 + science.indexOf(candidate),
-        )).toEqual([
-            115, 123, 124, 128, 132, 139, 144, 148,
-        ]);
-        expect(science.filter((candidate) => candidate.difficulty === 'Hard')).toEqual([]);
+        expect(science.map((candidate) => candidate.difficulty)).toEqual(
+            Array.from({ length: science.length }, () => 'Hard'),
+        );
         expect(science[0]?.sectionLabel).toBe('Science · Original four-choice');
         expect(TRUTH_SUITE.provenance).toContain('Science items are not GPQA rows or GPQA-level.');
         expect(TRUTH_SUITE.categories.find((entry) => entry.category === 'science')).toMatchObject({

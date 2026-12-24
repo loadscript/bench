@@ -25,7 +25,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-array-copy',
         title: 'Java array copy',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    int[] values = {1, 2, 3};
     int[] copy = Arrays.copyOf(values, 4);
     copy[3] = 4;
@@ -35,7 +35,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-array-fill',
         title: 'Java array fill',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    int[] values = new int[3];
     Arrays.fill(values, 2);
     values[1] = 5;
@@ -45,7 +45,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-list-mutation',
         title: 'Java list insertion and removal',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    List<Integer> values = new ArrayList<>(Arrays.asList(1, 2, 3));
     values.add(1, 4);
     values.remove(Integer.valueOf(2));
@@ -58,7 +58,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-list-iterator',
         title: 'Java list iterator',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    List<String> values = new ArrayList<>(Arrays.asList("a", "b", "c"));
     Iterator<String> iterator = values.iterator();
     iterator.next();
@@ -74,7 +74,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-hashmap-merge',
         title: 'Java HashMap merge',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    Map<String, Integer> counts = new HashMap<>();
     counts.merge("a", 1, Integer::sum);
     counts.merge("a", 2, Integer::sum);
@@ -86,7 +86,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-treemap-order',
         title: 'Java TreeMap key order',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    Map<String, Integer> values = new TreeMap<>();
     values.put("b", 2);
     values.put("a", 1);
@@ -98,7 +98,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-set-union',
         title: 'Java set union and sorted output',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    Set<Integer> values = new HashSet<>(Arrays.asList(2, 4, 4, 6));
     values.addAll(Arrays.asList(6, 8));
     System.out.println(new TreeSet<>(values));`,
@@ -112,7 +112,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-stringbuilder',
         title: 'Java StringBuilder chaining',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    StringBuilder text = new StringBuilder("ab");
     text.append("c").append(4);
     System.out.println(text);`),
@@ -121,7 +121,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-string-substring',
         title: 'Java substring and charAt',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    String text = "abcdef";
     System.out.println(text.substring(1, 4) + text.charAt(5));`),
         answer: 'bcdf',
@@ -129,7 +129,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-varargs',
         title: 'Java varargs sum',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static int sum(int... values) {
         int total = 0;
         for (int value : values) total += value;
@@ -143,7 +143,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-method-overload',
         title: 'Java method overload resolution',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static String pick(int value) { return "int"; }
     static String pick(String value) { return "string"; }
     public static void main(String[] args) {
@@ -154,7 +154,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-recursion',
         title: 'Java recursive factorial',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static int factorial(int number) {
         return number <= 1 ? 1 : number * factorial(number - 1);
     }
@@ -166,7 +166,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-static-instance',
         title: 'Java static and instance state',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static int count = 0;
     int value;
     Demo() { value = ++count; }
@@ -181,7 +181,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-equals-identity',
         title: 'Java equals versus identity',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    String first = new String("x");
     String second = new String("x");
     System.out.println(first.equals(second) + ":" + (first == second));`),
@@ -190,7 +190,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-number-conversion',
         title: 'Java numeric conversion',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    int number = Integer.parseInt("12");
     int digit = Character.getNumericValue('A');
     System.out.println(number + digit);`),
@@ -199,7 +199,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-unboxing',
         title: 'Java Integer unboxing',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    Integer boxed = Integer.valueOf("12");
     int number = boxed;
     System.out.println(number);`),
@@ -208,7 +208,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-try-finally',
         title: 'Java catch and finally output',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    try {
         int number = Integer.parseInt("x");
         System.out.println(number);
@@ -222,7 +222,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-custom-exception',
         title: 'Java exception message',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static void check(int number) {
         if (number < 0) throw new IllegalArgumentException("negative");
     }
@@ -238,7 +238,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-array-bounds',
         title: 'Java array bounds exception',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    String[] values = {"x"};
     try {
         System.out.println(values[1]);
@@ -251,7 +251,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-switch',
         title: 'Java switch selection',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    int number = 2;
     switch (number) {
         case 1:
@@ -268,7 +268,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-loop-continue',
         title: 'Java loop continue',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    for (int number = 0; number < 4; number++) {
         if (number == 2) continue;
         System.out.println(number);
@@ -278,7 +278,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-enhanced-for',
         title: 'Java enhanced for sum',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    int total = 0;
     for (int value : new int[]{3, 5, 7}) total += value;
     System.out.println(total);`),
@@ -288,7 +288,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-lambda-sort',
         title: 'Java lambda comparator sort',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    List<String> values = new ArrayList<>(Arrays.asList("bbb", "a", "cc"));
     values.sort((first, second) -> Integer.compare(first.length(), second.length()));
     System.out.println(values);`,
@@ -300,7 +300,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-stream-filter',
         title: 'Java stream filter count',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    List<Integer> values = Arrays.asList(1, 2, 3, 4);
     long count = values.stream().filter(value -> value % 2 == 0).count();
     System.out.println(count);`,
@@ -325,7 +325,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-generic-method',
         title: 'Java generic method',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: javaProgram(`    static <T> T first(T[] values) { return values[0]; }
     public static void main(String[] args) {
         System.out.println(first(new String[]{"generic", "ignored"}));
@@ -336,7 +336,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-enum-ordinal',
         title: 'Java enum ordinal',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: javaProgram(`    enum Mode { FAST, SLOW }
     public static void main(String[] args) {
         System.out.println(Mode.FAST.ordinal());
@@ -346,7 +346,7 @@ export const javaAdditionSpecs: readonly JavaKnownAnswerSpec[] = [
     {
         id: 'java-interface-default',
         title: 'Java interface default method',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `interface Named {
     default String name() { return "named"; }
 }
@@ -367,7 +367,7 @@ export const javaAdditionQuestions = (): TruthQuestionDefinition[] =>
         id: spec.id,
         title: spec.title,
         prompt: javaOutputPrompt(spec.source),
-        difficulty: spec.difficulty ?? 'Easy',
+        difficulty: spec.difficulty ?? 'Hard',
         answer: spec.answer,
         execution: 'plugin',
         grader: exactMultilineAnswerGrader(spec.answer),

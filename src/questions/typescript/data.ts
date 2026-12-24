@@ -19,7 +19,7 @@ export const typescriptAdditionSpecs: readonly TypeScriptKnownAnswerSpec[] = [
     {
         id: 'typescript-optional-chain-fallback',
         title: 'TypeScript optional chain fallback',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `type User = { profile?: { name: string } };
 const user: User = {};
 const result = user.profile?.name ?? "guest";`,
@@ -30,7 +30,7 @@ const result = user.profile?.name ?? "guest";`,
     {
         id: 'typescript-nullish-zero',
         title: 'TypeScript nullish zero',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `const count = 0;
 const result = count ?? 7;`,
         question: 'What exact value does `result` contain?',
@@ -41,7 +41,7 @@ const result = count ?? 7;`,
     {
         id: 'typescript-even-map-filter',
         title: 'TypeScript even map filter',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const values: number[] = [1, 2, 3, 4, 5];
 const result = values
     .filter((value) => value % 2 === 0)
@@ -53,7 +53,7 @@ const result = values
     {
         id: 'typescript-reduce-even-sum',
         title: 'TypeScript reduce even sum',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const result = [2, 4, 6, 8].reduce(
     (total, value) => value % 2 === 0 ? total + value : total,
     0,
@@ -66,7 +66,7 @@ const result = values
     {
         id: 'typescript-spread-copy',
         title: 'TypeScript spread copy',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const original = [1, 2, 3];
 const copy = [...original, 4];
 original.push(5);
@@ -78,7 +78,7 @@ const result = copy;`,
     {
         id: 'typescript-destructuring-default',
         title: 'TypeScript destructuring default',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const input: { a?: number; b?: number } = { a: 0 };
 const { a = 4, b } = input;
 const result = [a, b ?? 9];`,
@@ -89,7 +89,7 @@ const result = [a, b ?? 9];`,
     {
         id: 'typescript-nested-destructuring',
         title: 'TypeScript nested destructuring',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const input: { user?: { name?: string } } = {};
 const { user: { name = "unknown" } = {} } = input;
 const result = name;`,
@@ -101,7 +101,7 @@ const result = name;`,
     {
         id: 'typescript-rest-join',
         title: 'TypeScript rest join',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `function join(prefix: string, ...parts: string[]) {
     return [prefix, ...parts].join("-");
 }
@@ -113,7 +113,7 @@ const result = join("x", "a", "b");`,
     {
         id: 'typescript-closure-counter',
         title: 'TypeScript closure counter',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `function makeCounter() {
     let value = 0;
     return () => ++value;
@@ -128,7 +128,7 @@ const result = next();`,
     {
         id: 'typescript-recursive-fibonacci',
         title: 'TypeScript recursive Fibonacci',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `function fibonacci(n: number): number {
     if (n < 2) return n;
     return fibonacci(n - 1) + fibonacci(n - 2);
@@ -142,7 +142,7 @@ const result = fibonacci(6);`,
     {
         id: 'typescript-json-parse-error',
         title: 'TypeScript JSON parse error',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `let result = "unchanged";
 try {
     JSON.parse("{bad}");
@@ -156,7 +156,7 @@ try {
     {
         id: 'typescript-strict-equality-matrix',
         title: 'TypeScript strict equality matrix',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const numberValue: unknown = 1;
 const stringValue: unknown = "1";
 const nullValue: unknown = null;
@@ -174,7 +174,7 @@ const result = [
     {
         id: 'typescript-number-conversions',
         title: 'TypeScript number conversions',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const result = [
     Number("12"),
     parseInt("12px", 10),
@@ -189,7 +189,7 @@ const result = [
     {
         id: 'typescript-string-normalization',
         title: 'TypeScript string normalization',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `const result = "  Abc  ".trim().toLowerCase().replace("b", "X");`,
         question: 'What exact value does `result` contain?',
         answerFormat: 'compact JSON',
@@ -198,7 +198,7 @@ const result = [
     {
         id: 'typescript-template-literal',
         title: 'TypeScript template literal',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `const name = "Ada";
 const result = \`Hello, \${name.toUpperCase()}!\`;`,
         question: 'What exact value does `result` contain?',
@@ -208,7 +208,7 @@ const result = \`Hello, \${name.toUpperCase()}!\`;`,
     {
         id: 'typescript-for-of-continue',
         title: 'TypeScript for-of continue',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const result = [];
 for (const value of [1, 2, 3]) {
     if (value === 2) continue;
@@ -222,7 +222,7 @@ for (const value of [1, 2, 3]) {
     {
         id: 'typescript-computed-keys',
         title: 'TypeScript computed keys',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const key = "b";
 const object: Record<string, number> = { ["a"]: 1, [key]: 2, a: 3 };
 const result = [object.a, object.b];`,
@@ -233,7 +233,7 @@ const result = [object.a, object.b];`,
     {
         id: 'typescript-object-spread-delete',
         title: 'TypeScript object spread delete',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const base = { a: 1, b: 2 };
 const object: { a?: number; b: number; c: number } = { ...base, b: 3, c: 4 };
 delete object.a;
@@ -246,7 +246,7 @@ const result = [object.b, object.c, "a" in object];`,
     {
         id: 'typescript-map-update',
         title: 'TypeScript map update',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const map = new Map<string, number>([["a", 1], ["b", 2]]);
 map.set("a", 3);
 map.delete("b");
@@ -258,7 +258,7 @@ const result = [map.get("a"), map.size];`,
     {
         id: 'typescript-set-unique',
         title: 'TypeScript Set unique values',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `const result = [...new Set([1, 2, 1, 3, 2])];`,
         question: 'What exact value does `result` contain?',
         answerFormat: 'compact JSON in insertion order',
@@ -268,7 +268,7 @@ const result = [map.get("a"), map.size];`,
     {
         id: 'typescript-generic-identity-type',
         title: 'TypeScript generic identity type',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `function identity<T>(value: T): T { return value; }
 const result = identity<number[]>([1, 2]);`,
         question: 'What is the exact declared type of `result`?',
@@ -278,7 +278,7 @@ const result = identity<number[]>([1, 2]);`,
     {
         id: 'typescript-tuple-element-type',
         title: 'TypeScript tuple element type',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `const pair: [string, number] = ["x", 2];
 const result = pair[0];`,
         question: 'What is the exact declared type of `result`?',
@@ -288,7 +288,7 @@ const result = pair[0];`,
     {
         id: 'typescript-union-return-type',
         title: 'TypeScript union return type',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `function choose(flag: boolean): string | number {
     return flag ? "yes" : 1;
 }
@@ -301,7 +301,7 @@ const result = choose(true);`,
     {
         id: 'typescript-numeric-enum',
         title: 'TypeScript numeric enum',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `enum Direction { Up, Down }
 const result = [Direction.Up, Direction.Down];`,
         question: 'What exact value does `result` contain?',
@@ -311,7 +311,7 @@ const result = [Direction.Up, Direction.Down];`,
     {
         id: 'typescript-class-counter',
         title: 'TypeScript class counter',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `class Counter {
     private value = 1;
     increment() { return ++this.value; }
@@ -329,7 +329,7 @@ export const typescriptAdditionQuestions = (): TruthQuestionDefinition[] =>
         id: spec.id,
         title: spec.title,
         prompt: `\`\`\`typescript\n${spec.source}\n\`\`\`\n\n${spec.question}\n\nReply with only ${spec.answerFormat}. No TypeScript compiler or runtime is invoked; this is known-answer reasoning.`,
-        difficulty: spec.difficulty ?? 'Easy',
+        difficulty: spec.difficulty ?? 'Hard',
         answer: spec.answer,
         execution: 'plugin',
         grader: { ...exactAnswerGrader(spec.answer), normalize: 'trim' as const },

@@ -12,7 +12,7 @@ const choiceQuestion = (
     stem: string,
     options: readonly [string, string, string, string],
     answer: TruthAnswerLetter,
-    difficulty: TruthDifficulty = 'Easy',
+    difficulty: TruthDifficulty = 'Hard',
 ): TruthQuestionDefinition => ({
     id,
     title,
@@ -31,7 +31,7 @@ const correctedWordQuestion = (
     stem: string,
     answer: string,
     instruction: string,
-    difficulty: TruthDifficulty = 'Easy',
+    difficulty: TruthDifficulty = 'Hard',
 ): TruthQuestionDefinition => ({
     id,
     title,
@@ -93,7 +93,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
             'If she had known, she would have called.',
         ],
         'D',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-dangling-modifier-revision',
@@ -106,7 +106,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
             'The wind, walking across the bridge, nearly blew us away.',
         ],
         'B',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-comma-splice-correction',
@@ -233,7 +233,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
             'The notice said the library would remain open all night.',
         ],
         'B',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-insured-robot-syllogism',
@@ -246,7 +246,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
             "The premises do not determine Unit 7's status.",
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-file-copy-sequence',
@@ -254,7 +254,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
         'A script copies the input file, renames the copy, and then deletes the original. Which file remains after the script finishes?',
         ['The original input file.', 'Both the original and the copy.', 'The renamed copy.', 'Neither file.'],
         'C',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-dusk-trail-sign',
@@ -262,7 +262,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
         'A trail sign reads, "No entry after dusk." It is now dusk. Which action does the sign require?',
         ['Enter now.', 'Enter only if accompanied.', 'Leave the trail.', 'Do not enter now.'],
         'D',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'english-valve-pressure-reading',
@@ -275,7 +275,7 @@ export const englishContentQuestions = (): TruthQuestionDefinition[] => [
             'The valve never opened.',
         ],
         'B',
-        'Medium',
+        'Hard',
     ),
     correctedWordQuestion(
         'english-short-comparative-form',

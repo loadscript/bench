@@ -60,7 +60,7 @@ const single = (
     args: Record<string, unknown>,
     result: unknown,
     finalResponse: string,
-    difficulty: TruthDifficulty = 'Easy',
+    difficulty: TruthDifficulty = 'Hard',
 ): ToolUsageSpec => spec(
     id,
     title,
@@ -164,7 +164,7 @@ export const additionalToolUsageSpecs: readonly ToolUsageSpec[] = [
         'tool-usage-add-then-multiply',
         'Follow an addition with multiplication',
         'Add 6 and 7, then multiply that total by 2.',
-        'Medium',
+        'Hard',
         [addTool, multiplyTool],
         [
             call('add', { a: 6, b: 7 }, { total: 13 }),
@@ -176,7 +176,7 @@ export const additionalToolUsageSpecs: readonly ToolUsageSpec[] = [
         'tool-usage-subtract-then-divide',
         'Follow a subtraction with division',
         'Subtract 14 from 50, then divide that difference by 4.',
-        'Medium',
+        'Hard',
         [subtractTool, divideTool],
         [
             call('subtract', { a: 50, b: 14 }, { difference: 36 }),
@@ -255,7 +255,7 @@ export const additionalToolUsageSpecs: readonly ToolUsageSpec[] = [
         'tool-usage-text-length-and-word-count',
         'Measure text twice',
         'Measure the length and word count of "one two three" with two tool calls.',
-        'Medium',
+        'Hard',
         [textLengthTool, wordCountTool],
         [
             call('textLength', { text: 'one two three' }, { length: 13 }),

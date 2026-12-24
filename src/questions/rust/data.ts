@@ -18,7 +18,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-vector-slice',
         title: 'Rust vector slice',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let values = vec![0, 1, 2, 3, 4, 5];
     let slice = &values[1..6];
     println!("{:?}", slice);`),
@@ -27,7 +27,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-range-square-even',
         title: 'Rust inclusive range squares',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let values: Vec<i32> = (1..=4)
         .filter(|value| *value % 2 == 0)
         .map(|value| value * value)
@@ -38,7 +38,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-array-iter-sum',
         title: 'Rust array iterator sum',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let values = [2, 3, 5];
     let sum: i32 = values.iter().copied().sum();
     println!("{}", sum);`),
@@ -48,7 +48,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-hashmap-entry',
         title: 'Rust HashMap entry counts',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    use std::collections::HashMap;
     let mut counts = HashMap::new();
     for key in ["a", "b", "a"] {
@@ -60,7 +60,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-btree-map-keys',
         title: 'Rust BTreeMap key order',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    use std::collections::BTreeMap;
     let mut map = BTreeMap::new();
     map.insert("b", 2);
@@ -73,7 +73,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-vector-push-pop',
         title: 'Rust vector push and pop',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let mut values = vec![1, 2];
     values.push(3);
     let removed = values.pop().unwrap();
@@ -83,7 +83,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-string-mutation',
         title: 'Rust String mutation',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let mut text = String::from("ab");
     text.push('c');
     text.push_str("de");
@@ -93,7 +93,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-string-split-debug',
         title: 'Rust split empty field',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let parts: Vec<&str> = "a,b,,c".split(',').collect();
     println!("{:?}", parts);`),
         answer: '["a", "b", "", "c"]',
@@ -101,7 +101,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-char-count',
         title: 'Rust character count',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let count = "aab".chars().filter(|character| *character == 'a').count();
     println!("{}", count);`),
         answer: '2',
@@ -110,7 +110,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-option-unwrap-or',
         title: 'Rust Option unwrap or',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let value: Option<i32> = None;
     println!("{}", value.unwrap_or(9));`),
         answer: '9',
@@ -118,7 +118,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-option-map',
         title: 'Rust Option map',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let value = Some(4);
     println!("{}", value.map(|number| number * 3).unwrap());`),
         answer: '12',
@@ -126,7 +126,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-result-match',
         title: 'Rust Result match',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let result: Result<i32, &str> = Err("bad");
     match result {
         Ok(value) => println!("{}", value),
@@ -137,7 +137,7 @@ export const rustAdditionSpecs: readonly RustKnownAnswerSpec[] = [
     {
         id: 'rust-result-parse-unwrap',
         title: 'Rust parse and unwrap or',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `fn parse(text: &str) -> Result<i32, std::num::ParseIntError> {
     text.parse()
 }
@@ -149,7 +149,7 @@ fn main() {
     {
         id: 'rust-option-and-then',
         title: 'Rust Option and then',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let value = Some(2).and_then(|number| {
         if number > 1 { Some(number * 3) } else { None }
     });
@@ -160,7 +160,7 @@ fn main() {
     {
         id: 'rust-if-let',
         title: 'Rust if let binding',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let value = Some(7);
     if let Some(number) = value {
         println!("{}", number);
@@ -172,7 +172,7 @@ fn main() {
     {
         id: 'rust-match-guard',
         title: 'Rust match guard',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let number = 3;
     match number {
         0 => println!("zero"),
@@ -184,7 +184,7 @@ fn main() {
     {
         id: 'rust-loop-break',
         title: 'Rust loop break',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let mut number = 0;
     loop {
         number += 1;
@@ -196,7 +196,7 @@ fn main() {
     {
         id: 'rust-while-let-pop',
         title: 'Rust while let pop',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let mut values = vec![1, 2];
     while let Some(value) = values.pop() {
         println!("{}", value);
@@ -206,7 +206,7 @@ fn main() {
     {
         id: 'rust-range-for-continue',
         title: 'Rust range for continue',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    for number in 1..=3 {
         if number == 2 { continue; }
         println!("{}", number);
@@ -217,7 +217,7 @@ fn main() {
     {
         id: 'rust-closure-move',
         title: 'Rust move closure',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let base = 20;
     let add = move |value| value + base;
     println!("{}", add(2));`),
@@ -239,7 +239,7 @@ fn main() {
     {
         id: 'rust-function-reference',
         title: 'Rust function reference parameter',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `fn double(value: &i32) -> i32 { *value * 2 }
 fn main() {
     let number = 3;
@@ -250,7 +250,7 @@ fn main() {
     {
         id: 'rust-mutable-borrow',
         title: 'Rust mutable index borrow',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let mut values = vec![1, 2, 3];
     {
         let first = &mut values[0];
@@ -262,7 +262,7 @@ fn main() {
     {
         id: 'rust-borrow-after-len',
         title: 'Rust borrow after length',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: rustMain(`    let text = String::from("hello");
     let length = text.len();
     println!("{} {}", length, text);`),
@@ -271,7 +271,7 @@ fn main() {
     {
         id: 'rust-clone-drop',
         title: 'Rust clone before drop',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: rustMain(`    let original = String::from("x");
     let copied = original.clone();
     drop(original);
@@ -282,7 +282,7 @@ fn main() {
     {
         id: 'rust-struct-update',
         title: 'Rust struct update syntax',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `#[derive(Clone, Copy)]
 struct Point { x: i32, y: i32 }
 fn main() {
@@ -295,7 +295,7 @@ fn main() {
     {
         id: 'rust-enum-match',
         title: 'Rust enum match',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `enum Choice { First, Second }
 fn main() {
     let choice = Choice::Second;
@@ -332,7 +332,7 @@ export const rustAdditionQuestions = (): TruthQuestionDefinition[] =>
         id: spec.id,
         title: spec.title,
         prompt: rustOutputPrompt(spec.source),
-        difficulty: spec.difficulty ?? 'Easy',
+        difficulty: spec.difficulty ?? 'Hard',
         answer: spec.answer,
         execution: 'plugin',
         grader: exactMultilineAnswerGrader(spec.answer),

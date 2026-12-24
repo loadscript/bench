@@ -17,7 +17,7 @@ export const pythonAdditionSpecs: readonly PythonKnownAnswerSpec[] = [
     {
         id: 'python-slice-step',
         title: 'Python stepped slice',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `values = [0, 1, 2, 3, 4, 5]
 print(values[1:6:2])`,
         answer: '[1, 3, 5]',
@@ -25,21 +25,21 @@ print(values[1:6:2])`,
     {
         id: 'python-negative-slice',
         title: 'Python negative slice',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `print([1, 2, 3, 4][-3:-1])`,
         answer: '[2, 3]',
     },
     {
         id: 'python-list-comprehension',
         title: 'Python list comprehension',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `print([number * number for number in range(5) if number % 2 == 0])`,
         answer: '[0, 4, 16]',
     },
     {
         id: 'python-dict-comprehension',
         title: 'Python dict comprehension',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `result = {key: value * 2 for key, value in [("a", 2), ("b", 3)]}
 print(result["a"], result["b"])`,
         answer: '4 6',
@@ -47,7 +47,7 @@ print(result["a"], result["b"])`,
     {
         id: 'python-set-union-sorted',
         title: 'Python sorted set union',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `print(sorted({1, 2, 2, 3} | {3, 4}))`,
         answer: '[1, 2, 3, 4]',
     },
@@ -55,7 +55,7 @@ print(result["a"], result["b"])`,
     {
         id: 'python-tuple-unpacking',
         title: 'Python extended tuple unpacking',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `first, second, *rest = (1, 2, 3, 4)
 print(first, second, rest)`,
         answer: '1 2 [3, 4]',
@@ -63,14 +63,14 @@ print(first, second, rest)`,
     {
         id: 'python-string-join-upper',
         title: 'Python join and upper',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `print("-".join(["a", "b", "c"]).upper())`,
         answer: 'A-B-C',
     },
     {
         id: 'python-string-replace-limit',
         title: 'Python limited string replacement',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `print("a-b-a".replace("a", "x", 1))`,
         answer: 'x-b-a',
     },
@@ -78,7 +78,7 @@ print(first, second, rest)`,
     {
         id: 'python-slice-assignment',
         title: 'Python slice assignment',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `values = [1, 2, 3]
 values[1:] = [8, 9]
 print(values)`,
@@ -87,7 +87,7 @@ print(values)`,
     {
         id: 'python-shallow-copy',
         title: 'Python shallow list copy',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `original = [[1], [2]]
 copied = original.copy()
 copied[0].append(3)
@@ -110,7 +110,7 @@ print(first is second, first)`,
     {
         id: 'python-local-scope',
         title: 'Python local scope',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `value = 10
 def change():
     value = 20
@@ -121,7 +121,7 @@ print(change(), value)`,
     {
         id: 'python-nonlocal-update',
         title: 'Python nonlocal update',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `def outer():
     value = 2
     def inner():
@@ -136,7 +136,7 @@ print(outer())`,
     {
         id: 'python-lambda-sort',
         title: 'Python lambda sort',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `rows = [("b", 2), ("a", 1), ("c", 3)]
 ordered = sorted(rows, key=lambda row: row[1])
 print([name for name, _ in ordered])`,
@@ -145,7 +145,7 @@ print([name for name, _ in ordered])`,
     {
         id: 'python-enumerate-start',
         title: 'Python enumerate start',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `for index, value in enumerate(["a", "b"], 1):
     if index == 2:
         print(value.upper())`,
@@ -154,7 +154,7 @@ print([name for name, _ in ordered])`,
     {
         id: 'python-while-break',
         title: 'Python while break',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `number = 0
 while True:
     number += 1
@@ -166,7 +166,7 @@ print(number)`,
     {
         id: 'python-for-else',
         title: 'Python for else',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `for number in [2, 4, 6]:
     if number % 2:
         break
@@ -178,7 +178,7 @@ else:
     {
         id: 'python-exception-finally',
         title: 'Python exception finally output',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `try:
     1 / 0
 except ZeroDivisionError:
@@ -192,7 +192,7 @@ finally:
     {
         id: 'python-exception-type-name',
         title: 'Python exception type name',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `try:
     int("x")
 except ValueError as error:
@@ -202,14 +202,14 @@ except ValueError as error:
     {
         id: 'python-truthiness-conversion',
         title: 'Python truthiness conversion',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `print(bool(""), bool("0"), bool([]), bool([0]))`,
         answer: 'False True False True',
     },
     {
         id: 'python-numeric-string-conversion',
         title: 'Python numeric string conversion',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `print(int("12"), int(" 7 "), str(4))`,
         answer: '12 7 4',
     },
@@ -217,7 +217,7 @@ except ValueError as error:
     {
         id: 'python-equality-identity',
         title: 'Python equality versus identity',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `first = [1]
 second = [1]
 print(first == second, first is second)`,
@@ -226,7 +226,7 @@ print(first == second, first is second)`,
     {
         id: 'python-swap-unpacking',
         title: 'Python swap unpacking',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `first, second = 2, 5
 first, second = second, first
 print(first, second)`,
@@ -235,7 +235,7 @@ print(first, second)`,
     {
         id: 'python-generator-sum',
         title: 'Python generator sum',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `def squares():
     for number in range(4):
         yield number * number
@@ -245,7 +245,7 @@ print(sum(squares()))`,
     {
         id: 'python-iterator-next',
         title: 'Python iterator next',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         source: `values = iter([4, 5])
 print(next(values), next(values))`,
         answer: '4 5',
@@ -267,7 +267,7 @@ with Box() as value:
     {
         id: 'python-dataclass-init',
         title: 'Python dataclass generated init',
-        difficulty: 'Medium',
+        difficulty: 'Hard',
         source: `from dataclasses import dataclass
 @dataclass
 class Point:
@@ -287,7 +287,7 @@ export const pythonAdditionQuestions = (): TruthQuestionDefinition[] =>
         id: spec.id,
         title: spec.title,
         prompt: pythonOutputPrompt(spec.source),
-        difficulty: spec.difficulty ?? 'Easy',
+        difficulty: spec.difficulty ?? 'Hard',
         answer: spec.answer,
         execution: 'plugin',
         grader: exactMultilineAnswerGrader(spec.answer),

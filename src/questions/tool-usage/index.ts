@@ -17,7 +17,7 @@ const toolUsagePlugin = defineQuestionCategory({
             id: 'tool-usage-simulated-weather-lookup',
             title: 'Simulated weather lookup',
             prompt: 'Use the weather tool for Paris. Emit a raw JSON tool call with tool "weather" and arguments {"city":"Paris"}, then use the simulated result to answer: Paris: 21 °C.',
-            difficulty: 'Easy',
+            difficulty: 'Hard',
             maxTurns: 4,
             tools: [{ name: 'weather', simulate: weatherResult }],
             grader: simulatedToolGrader([
@@ -33,7 +33,7 @@ const toolUsagePlugin = defineQuestionCategory({
             id: 'tool-usage-scripted-arithmetic-follow-up',
             title: 'Scripted arithmetic follow-up',
             prompt: 'Call the add tool with arguments {"a":3,"b":4}. After its simulated result, answer “The total is 7.”',
-            difficulty: 'Medium',
+            difficulty: 'Hard',
             maxTurns: 5,
             turns: [{ content: 'Confirm the arithmetic result in one sentence.' }],
             tools: [{ name: 'add', simulate: addResult }],

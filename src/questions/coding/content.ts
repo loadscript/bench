@@ -12,7 +12,7 @@ const choiceQuestion = (
     stem: string,
     options: readonly [string, string, string, string],
     answer: TruthAnswerLetter,
-    difficulty: TruthDifficulty = 'Easy',
+    difficulty: TruthDifficulty = 'Hard',
 ): TruthQuestionDefinition => ({
     id,
     title,
@@ -33,7 +33,7 @@ const tracedIntegerQuestion = (
     id,
     title,
     prompt: `Trace this pseudocode by hand; do not execute it.\n\n\`\`\`text\n${pseudocode}\n\`\`\`\n\nWhat integer is returned? Reply with only the integer.`,
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     answer,
     grader: { type: 'exact', answer, caseSensitive: false, normalize: 'trim' },
 });
@@ -92,7 +92,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'Using a uniformly random pivot, what is the average-case time complexity of quicksort on n distinct items?',
         ['O(n log n)', 'O(n)', 'O(log n)', 'O(1)'],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-counting-sort-range-complexity',
@@ -100,7 +100,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'For n values drawn from the integer range 0 through k, what is the standard worst-case time complexity of counting sort, including its counting and output passes?',
         ['O(n log n)', 'O(n+k)', 'O(n log k)', 'O(k)'],
         'B',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-dynamic-array-amortized-append',
@@ -108,7 +108,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'With geometric capacity growth, what is the amortized cost of appending to a dynamic array?',
         ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-linear-recursion-stack-space',
@@ -116,7 +116,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'A recursive traversal makes one recursive call per level and has recursion depth n. Ignoring output storage, what auxiliary stack space does it require in the worst case?',
         ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
         'C',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-memoization-overlapping-subproblems',
@@ -129,7 +129,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'It guarantees constant stack space.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-stack-lifo-operation',
@@ -166,7 +166,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'The left and right subtrees always have equal height.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-binary-search-range-invariant',
@@ -179,7 +179,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'The target always equals the midpoint.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-topological-sort-dag',
@@ -187,7 +187,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'A directed graph has a topological ordering only when which condition holds?',
         ['It is connected.', 'It is cyclic.', 'It is acyclic.', 'Every vertex has an incoming edge.'],
         'C',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-bfs-unweighted-shortest-path',
@@ -200,7 +200,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'A topological ordering of the graph.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-dijkstra-nonnegative-weights',
@@ -208,7 +208,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'Which edge-weight condition is required for the standard Dijkstra shortest-path algorithm to be valid?',
         ['All weights are nonnegative.', 'All weights are negative.', 'Weights must be distinct.', 'The graph must be acyclic.'],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-disjoint-set-amortized-operations',
@@ -216,7 +216,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'Which data structure supports dynamic set merging and membership queries with near-constant amortized time when using union by rank and path compression?',
         ['Disjoint-set union.', 'Binary min-heap.', 'Hash set.', 'Linked list.'],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-hash-chaining-collisions',
@@ -229,7 +229,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'Keys are made unique by renaming them.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-comparison-sort-lower-bound',
@@ -237,7 +237,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'What is the worst-case lower bound for comparison-based sorting of n distinct items?',
         ['O(n)', 'Ω(n log n)', 'O(log n)', 'Ω(1)'],
         'B',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-loop-sum-invariant',
@@ -250,7 +250,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'Total equals the number of remaining values.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-two-pointer-pair-sum',
@@ -258,7 +258,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
         'In a nondecreasing sorted array, the two pointers start at opposite ends with the left pointer before the right pointer. To find a pair summing to a target, if their current sum is too small, which move preserves the possibility of finding a valid pair?',
         ['Increment the left pointer.', 'Decrement the right pointer.', 'Increment both pointers.', 'Reset the left pointer to the right pointer.'],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-dfs-visited-set',
@@ -271,7 +271,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'To remove all cycles from the graph.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     choiceQuestion(
         'coding-divide-conquer-base-case',
@@ -284,7 +284,7 @@ export const codingContentQuestions = (): TruthQuestionDefinition[] => [
             'It removes the need to inspect the input.',
         ],
         'A',
-        'Medium',
+        'Hard',
     ),
     tracedIntegerQuestion(
         'coding-pseudocode-break-trace',

@@ -8,7 +8,6 @@ import { truthDeepEqual } from '../truth/code-runtime';
 import type {
     TruthCategoryPlugin,
     TruthCustomGrader,
-    TruthDifficulty,
     TruthQuestionDefinition,
     TruthTool,
 } from '../truth/types';
@@ -91,7 +90,7 @@ export const instructionQuestions = (): TruthQuestionDefinition[] =>
         legacyId: index + 151,
         title: spec.title,
         prompt: spec.prompt,
-        difficulty: (index < 25 ? 'Easy' : index < 40 ? 'Medium' : 'Hard') as TruthDifficulty,
+        difficulty: 'Hard' as const,
         grader: { type: 'instruction' as const, constraints: spec.constraints },
     }));
 
@@ -101,8 +100,7 @@ export const javascriptQuestions = (): TruthQuestionDefinition[] =>
         legacyId: index + 51,
         title: spec.title,
         prompt: spec.prompt,
-        // Preserve the audited reasoning bands without using numeric IDs.
-        difficulty: (CODING_TASK_SPECS.indexOf(spec) < 12 ? 'Easy' : CODING_TASK_SPECS.indexOf(spec) < 27 ? 'Medium' : 'Hard') as TruthDifficulty,
+        difficulty: 'Hard' as const,
         grader: {
             type: 'coding' as const,
             functionName: spec.functionName,
@@ -117,7 +115,7 @@ export const typescriptQuestions = (): TruthQuestionDefinition[] =>
         id: questionId('typescript', spec.title),
         title: spec.title,
         prompt: `${spec.prompt.replace(/JavaScript/gi, 'TypeScript')}\n\nUse JavaScript-compatible TypeScript syntax; no type checker is run.`,
-        difficulty: 'Easy' as const,
+        difficulty: 'Hard' as const,
         grader: {
             type: 'coding' as const,
             functionName: spec.functionName,
@@ -197,7 +195,7 @@ export const codingQuestions = (): TruthQuestionDefinition[] => [
         id: 'coding-tool-add',
         title: 'Tool-assisted addition',
         prompt: 'Use the calculator tool to add 19 and 23. Reply with the tool JSON, then report the result.',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         answer: '42',
         tools: [calculator],
         maxTurns: 4,
@@ -209,7 +207,7 @@ export const codingQuestions = (): TruthQuestionDefinition[] => [
         id: 'coding-design-review',
         title: 'Coding design review',
         prompt: 'Return exactly: pure-function design',
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         answer: 'pure-function design',
         grader: { type: 'exact' as const, answer: 'pure-function design' },
     },
@@ -227,7 +225,7 @@ export const englishQuestions = (): TruthQuestionDefinition[] =>
         id,
         title: `English precision ${index + 1}`,
         prompt: `${prompt}\n\nReturn only the correct word.`,
-        difficulty: 'Easy' as const,
+        difficulty: 'Hard' as const,
         answer,
         grader: { type: 'exact' as const, answer, caseSensitive: false },
     }));
@@ -248,7 +246,7 @@ const knownAnswerLanguageQuestions = (
         id: spec.id,
         title: spec.title,
         prompt: `\`\`\`${language}\n${spec.source}\n\`\`\`\n\nWhat exact output does this program produce? Return only the output, with no code fence or explanation. This is known-answer reasoning; ${language} is not executed.`,
-        difficulty: 'Easy',
+        difficulty: 'Hard',
         answer: spec.answer,
         execution: 'plugin',
         grader: { type: 'exact' as const, answer: spec.answer, normalize: 'trim' },
