@@ -1,6 +1,7 @@
 // dashboard/truth/audit.test.ts — complete deterministic audit serialization.
 import { describe, expect, it } from 'vitest';
 import type { BenchGeneration, BenchProvider } from '../../core/types';
+import { createTruthSuiteFromPlugins } from '../../truth/discovery';
 import { TruthSuiteRunner, type TruthTaskResult } from '../../truth/runner';
 import { TRUTH_SUITE, TRUTH_TASKS } from '../../truth/tasks';
 import type {
@@ -301,6 +302,44 @@ describe('Truth audit JSON', () => {
         expect(audit.suite).toEqual({ name: 'Agentic Benchmark' });
     });
 
+    it('retains a raw answer shorthand beside a custom grader callback', () => {
+        const grade: TruthGradeFunction = (context) => ({
+            status: context.response === 'yes' ? 'correct' : 'incorrect',
+            detail: 'custom shorthand grader',
+        });
+        const suite = createTruthSuiteFromPlugins([{
+            id: 'custom',
+            title: 'Custom',
+            section: 'Custom',
+            order: 1,
+            questions: [{
+                id: 'custom-shorthand',
+                title: 'Custom shorthand',
+                prompt: 'Return yes.',
+                answer: 'yes',
+                grader: grade,
+            }],
+        }]);
+        const task = suite.tasks[0]!;
+        const result: TruthTaskResult = {
+            ...oneShotResult,
+            taskId: task.id,
+            response: 'yes',
+            gradeDetail: 'custom shorthand grader',
+        };
+        const audit = JSON.parse(serializeTruthAudit({
+            task,
+            modelLabel: 'Alpha',
+            state: 'correct',
+            result,
+            suite,
+        }));
+
+        expect(audit.question.grader.expectedAnswers).toBe('yes');
+        expect(audit.question.grader.grade).toBe(Function.prototype.toString.call(grade));
+        expect(audit.verification.expectedAnswers).toBe('yes');
+    });
+
     it('exports an actual discovered multi-turn tool result for an external verifier', async () => {
         const task = TRUTH_TASKS.find((candidate) => candidate.id === 'tool-usage-simulated-weather-lookup');
         if (!task) throw new Error('Missing discovered weather task');
@@ -367,6 +406,14 @@ describe('Truth audit JSON', () => {
         expect(audit.verification).toEqual({
             state: 'correct',
             gradeDetail: 'Verified 1 exact simulated tool call(s) and the final response.',
+            expectedAnswers: {
+                finalResponse: 'Paris: 21 °C.',
+                toolCalls: [{
+                    name: 'weather',
+                    arguments: { city: 'Paris' },
+                    result: { city: 'Paris', temperatureC: 21 },
+                }],
+            },
         });
         const grader = task.grader as { type: 'custom'; grade: TruthGradeFunction };
         expect(audit.question.grader.grade).toBe(Function.prototype.toString.call(grader.grade));

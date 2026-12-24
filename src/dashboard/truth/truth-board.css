@@ -88,38 +88,6 @@
     color: #94a3ab;
 }
 
-.truth-progress-category {
-    min-width: 0;
-}
-
-.truth-progress-segment {
-    display: block;
-    min-width: 0;
-    height: 100%;
-    border-radius: 1px;
-    background: #1b292f;
-}
-
-.truth-progress-segment--correct {
-    background: #2bb59d;
-}
-
-.truth-progress-segment--incorrect {
-    background: #c65b62;
-}
-
-.truth-progress-segment--limit {
-    background: #d99a35;
-}
-
-.truth-progress-segment--error {
-    background: #b477c5;
-}
-
-.truth-progress-segment--running {
-    background: #b8fff0;
-}
-
 .truth-task-meta {
     display: flex;
     align-items: center;
@@ -300,23 +268,7 @@
     white-space: nowrap;
 }
 
-.truth-result-cell-column {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 9px;
-}
-
-.truth-progress-bar {
-    min-width: 70px;
-}
-
-.truth-progress-fill {
-    min-height: 6px;
-}
-
 .truth-result-status {
-    align-self: flex-end;
     color: #a7b5bc;
     font-size: 11px;
     line-height: 1.2;
@@ -606,7 +558,6 @@
     }
 
     .truth-result-status {
-        align-self: flex-start;
         text-align: left;
     }
 

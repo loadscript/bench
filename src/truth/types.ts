@@ -172,6 +172,8 @@ export interface TruthCustomGrader {
     type: 'custom';
     grade?: TruthGradeFunction;
     evaluate?: TruthGradeFunction;
+    /** Optional deterministic expected values retained for external audit export. */
+    expectedAnswers?: unknown;
 }
 
 /** Exact-answer grader for reasoning questions and non-native languages. */

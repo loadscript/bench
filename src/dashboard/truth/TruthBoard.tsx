@@ -176,29 +176,6 @@ const ActionButton = styledComponent('button', {
     fontWeight: 600,
     cursor: 'pointer',
 });
-const ProgressSummary = styledComponent('div', {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-    gap: 12,
-    width: '100%',
-    padding: '2px 0 0',
-});
-const ProgressCategory = styledComponent('div', {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 6,
-    minWidth: 0,
-});
-const ProgressTrack = styledComponent<{ count: number }>('div', {
-    display: 'grid',
-    gridTemplateColumns: ({ count }) => `repeat(${Math.max(1, count)}, minmax(0, 1fr))`,
-    gap: 2,
-    width: '100%',
-    height: 4,
-    overflow: 'hidden',
-    borderRadius: 2,
-    background: '#162127',
-});
 const TaskHeader = styledComponent('div', {
     display: 'flex',
     flexDirection: 'column',
@@ -385,50 +362,12 @@ const ModelName = styledComponent<{ accent: string }>('span', {
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
 });
-const ProgressBar = styledComponent('div', {
-    position: 'relative',
-    width: '100%',
-    height: 6,
-    flexShrink: 0,
-    borderRadius: 999,
-    background: '#223038',
-    overflow: 'visible',
-});
-const ProgressFill = styledComponent<{ progress: string; accent: string }>('div', {
-    position: 'relative',
-    width: ({ progress }) => progress,
-    height: '100%',
-    minWidth: 0,
-    borderRadius: 999,
-    background: ({ accent }) => accent,
-});
-const ProgressMarker = styledComponent('span', {
-    position: 'absolute',
-    top: -2,
-    right: -1,
-    width: 3,
-    height: 10,
-    borderRadius: 2,
-    background: '#e2fff6',
-    boxShadow: '0 0 0 1px rgba(9, 13, 16, 0.35)',
-});
 const EmptyState = styledComponent('div', {
     padding: '28px 22px',
     color: '#82919a',
     fontSize: 12,
     lineHeight: 1.5,
     textAlign: 'center',
-});
-const VisuallyHidden = styledComponent('span', {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: 'hidden',
-    clip: 'rect(0, 0, 0, 0)',
-    whiteSpace: 'nowrap',
-    border: 0,
 });
 
 // Button props are widened at the styledComponent boundary because its public
@@ -665,59 +604,6 @@ const ResultIcon = ({ state }: { state: TruthCellState }) => {
     return null;
 };
 
-const SuiteProgress = ({
-    catalog,
-    models,
-    cellsByModel,
-}: {
-    catalog: TruthCatalog;
-    models: readonly TruthModelView[];
-    cellsByModel: Map<string, TruthCellState[]>;
-}) => (
-    <ProgressSummary className="truth-progress-summary" aria-label="Suite progress by category">
-        {catalog.categories.map((category) => {
-            const states = category.tasks.map((task) => {
-                const index = catalog.taskIndex.get(task.id);
-                const modelStates = models.map((model) =>
-                    index === undefined ? 'pending' : cellsByModel.get(model.id)?.[index] ?? 'pending',
-                );
-                if (modelStates.length === 0) return 'pending' as TruthCellState;
-                if (modelStates.includes('running')) return 'running' as TruthCellState;
-                if (modelStates.includes('error')) return 'error' as TruthCellState;
-                if (modelStates.includes('incorrect')) return 'incorrect' as TruthCellState;
-                if (modelStates.includes('limit')) return 'limit' as TruthCellState;
-                if (modelStates.includes('correct')) return 'correct' as TruthCellState;
-                return 'pending' as TruthCellState;
-            });
-            const correct = states.filter((state) => state === 'correct').length;
-            const label = `${category.title} progress: ${correct} of ${states.length} positions correct`;
-            return (
-                <ProgressCategory key={category.id} className="truth-progress-category" data-category={category.id}>
-                    <VisuallyHidden>{label}</VisuallyHidden>
-                    <ProgressTrack
-                        count={states.length}
-                        className="truth-progress-track"
-                        role="img"
-                        aria-label={label}
-                        title={label}
-                    >
-                        {category.tasks.map((task, index) => (
-                            <span
-                                key={`${category.id}-progress-${task.id}`}
-                                className={`truth-progress-segment truth-progress-segment--${states[index]}`}
-                                data-truth-progress-segment="true"
-                                data-state={states[index]}
-                                data-task-id={task.id}
-                                aria-hidden="true"
-                            />
-                        ))}
-                    </ProgressTrack>
-                </ProgressCategory>
-            );
-        })}
-    </ProgressSummary>
-);
-
 const CategoryResults = ({
     catalog,
     category,
@@ -952,7 +838,6 @@ const ModelComparisonRow = ({
             currentState === 'running' &&
             (runStatus === 'running' || runStatus === 'idle')) ||
         /generat|running|active/i.test(inferredStatus);
-    const progress = total > 0 ? `${(correctCount / total) * 100}%` : '0%';
     const suppliedElapsed = finiteNumber(model.elapsedMs);
     const elapsed = suppliedElapsed ?? recordedElapsedForModel(model);
     const elapsedFinal = model.elapsedIsFinal === true && suppliedElapsed !== undefined;
@@ -1001,19 +886,6 @@ const ModelComparisonRow = ({
                 </span>
             </div>
             <div className="truth-result-cell-column" role="cell">
-                <ProgressBar
-                    className="truth-progress-bar"
-                    role="progressbar"
-                    aria-label={`${model.label} correct answers`}
-                    aria-valuemin={0}
-                    aria-valuemax={total}
-                    aria-valuenow={correctCount}
-                    title={`${correctCount} of ${total} correct`}
-                >
-                    <ProgressFill progress={progress} accent={accent} className="truth-progress-fill">
-                        <ProgressMarker className="truth-progress-marker" aria-hidden="true" />
-                    </ProgressFill>
-                </ProgressBar>
                 <span className="truth-result-status" data-testid={`truth-status-${model.id}`}>{inferredStatus}</span>
             </div>
             <div
@@ -1206,10 +1078,6 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                         ) : null}
                     </HeaderActions>
                 </HeaderBar>
-
-                {catalog.categories.length > 0 ? (
-                    <SuiteProgress catalog={catalog} models={models} cellsByModel={cellsByModel} />
-                ) : null}
 
                 <TaskHeader className="truth-task-header">
                     <Breadcrumb className="truth-breadcrumb" aria-label="Breadcrumb">

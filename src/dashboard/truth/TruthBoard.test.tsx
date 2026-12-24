@@ -128,8 +128,11 @@ describe('TruthBoard dynamic plugin view', () => {
         expect(screen.queryByText('Simulated tools')).toBeNull();
         expect(screen.queryByText(/Plugin section/)).toBeNull();
         expect(screen.getByTestId('truth-current-tokens-alpha').querySelector('[role="progressbar"]')).toBeNull();
-        expect(container.querySelectorAll('.truth-question-cell .truth-progress-bar')).toHaveLength(0);
-        expect(screen.getByRole('progressbar', { name: 'Alpha correct answers' })).toBeTruthy();
+        expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+        expect(screen.queryByLabelText('Suite progress by category')).toBeNull();
+        expect(container.querySelectorAll('.truth-progress-summary, .truth-progress-track, .truth-progress-bar, .truth-progress-fill, .truth-progress-marker, .truth-progress-segment')).toHaveLength(0);
+        expect(container.querySelectorAll('[data-truth-progress-segment="true"]')).toHaveLength(0);
+        expect(screen.getByTestId('truth-model-row-alpha').querySelector('.truth-result-cell-column')?.children).toHaveLength(1);
         expect(screen.getByRole('columnheader', { name: 'Elapsed' })).toBeTruthy();
         expect(screen.getByText('Question results')).toBeTruthy();
 

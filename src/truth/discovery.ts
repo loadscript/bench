@@ -144,10 +144,22 @@ const metadataFor = (
 const normalizeGrader = (
     question: TruthQuestionDefinition,
 ): TruthGrader => {
+    // A custom callback can close over answers that JSON cannot inspect. Retain
+    // the raw shorthand as grader metadata without changing callback behavior.
+    const preserveExpectedAnswer = (grader: TruthGrader): TruthGrader => {
+        if (question.answer === undefined) return grader;
+        if (typeof grader === 'function') {
+            return { type: 'custom', grade: grader, expectedAnswers: question.answer };
+        }
+        if (grader.type === 'custom' && grader.expectedAnswers === undefined) {
+            return { ...grader, expectedAnswers: question.answer };
+        }
+        return grader;
+    };
     if (typeof question.grader === 'function') {
-        return { type: 'custom', grade: question.grader as TruthGradeFunction };
+        return preserveExpectedAnswer({ type: 'custom', grade: question.grader as TruthGradeFunction });
     }
-    if (question.grader) return question.grader;
+    if (question.grader) return preserveExpectedAnswer(question.grader);
     if (question.answer !== undefined) return { type: 'exact', answer: question.answer };
     throw new Error(`Question “${question.title}” needs a grader, custom grade function, or answer.`);
 };

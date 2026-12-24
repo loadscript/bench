@@ -105,6 +105,7 @@ const expectedAnswersFor = (grader: TruthTask['grader']): unknown => {
     if (typeof grader === 'function') return undefined;
     const record = asRecord(grader);
     if (!record) return undefined;
+    if (Object.prototype.hasOwnProperty.call(record, 'expectedAnswers')) return record.expectedAnswers;
     if (Object.prototype.hasOwnProperty.call(record, 'answer')) return record.answer;
     if (record.type === 'coding' && Array.isArray(record.tests)) {
         // Coding graders expose one expected value per named test. The complete

@@ -65,6 +65,8 @@ describe('App Truth integration', () => {
         expect(screen.queryByText('Model Benchmark')).toBeNull();
         expect(screen.getByRole('heading', { name: 'Agentic Benchmark', level: 1 })).toBeTruthy();
         expect(screen.queryByRole('heading', { name: 'Truth Benchmark' })).toBeNull();
+        expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+        expect(document.querySelector('.truth-progress-summary')).toBeNull();
         expect(completionBodies).toHaveLength(0);
 
         const run = screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement;

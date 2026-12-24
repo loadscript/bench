@@ -143,6 +143,9 @@ export const simulatedToolGrader = (
     finalResponse: string,
 ): TruthCustomGrader => ({
     type: 'custom',
+    // Function closures do not survive JSON serialization. Keep the exact
+    // expected exchange beside the callback so audit export can verify it.
+    expectedAnswers: { finalResponse, toolCalls: expectedCalls },
     grade: (context) => {
         // Accept either public trace alias when a plugin invokes its grader directly.
         const trace = context.toolTrace?.length
