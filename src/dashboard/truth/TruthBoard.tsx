@@ -217,13 +217,6 @@ const PanelTitle = styledComponent('h2', {
     fontWeight: 650,
     letterSpacing: '-0.015em',
 });
-const PanelSubtitle = styledComponent('span', {
-    display: 'block',
-    marginTop: 4,
-    color: '#82919a',
-    fontSize: 11,
-    lineHeight: 1.4,
-});
 const ComparisonCard = styledComponent('section', {
     overflow: 'hidden',
     border: '1px solid #283036',
@@ -760,7 +753,7 @@ const CategoryResults = ({
                                     data-testid={`truth-category-elapsed-${category.id}-${model.id}`}
                                     title="Sum of completed question durations in this category"
                                 >
-                                    {`Recorded elapsed: ${formatElapsedMs(elapsed)}`}
+                                    {formatElapsedMs(elapsed)}
                                 </span>
                             </ResultModelSummary>
                         </ResultModelRow>
@@ -1006,13 +999,15 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
             return [model.id, cells] as const;
         }),
     );
+    // Only explicit header copy remains; discovered question/category counts
+    // stay in the catalog and settings rather than duplicating the board header.
     const headerSubtitle =
         subtitle ??
         suiteSubtitle ??
         modelSubtitle ??
         (modelLabel && suiteLabel
             ? `${modelLabel} / ${suiteLabel}`
-            : modelLabel ?? suiteLabel ?? `Discovered plugin suite · ${total} ${total === 1 ? 'question' : 'questions'}`);
+            : modelLabel ?? suiteLabel);
     const disabled = runDisabled || emptySuite || models.length === 0;
     const disabledReason = emptySuite
         ? 'No questions were discovered in this suite.'
@@ -1035,8 +1030,12 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                     <HeaderIdentity className="truth-header-identity">
                         <BrandMark className="truth-brand-mark"><BrandLogo /></BrandMark>
                         <BrandTitle>{AGENTIC_BENCHMARK_NAME}</BrandTitle>
-                        <HeaderDivider className="truth-header-divider" aria-hidden="true" />
-                        <HeaderSubtitle className="truth-header-subtitle">{headerSubtitle}</HeaderSubtitle>
+                        {headerSubtitle ? (
+                            <>
+                                <HeaderDivider className="truth-header-divider" aria-hidden="true" />
+                                <HeaderSubtitle className="truth-header-subtitle">{headerSubtitle}</HeaderSubtitle>
+                            </>
+                        ) : null}
                     </HeaderIdentity>
                     <HeaderActions className="truth-header-actions">
                         <RunStatus className={`truth-run-status truth-run-status--${runStatus}`} role="status" data-testid="truth-run-status">
@@ -1079,27 +1078,30 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                     </HeaderActions>
                 </HeaderBar>
 
-                <TaskHeader className="truth-task-header">
-                    <Breadcrumb className="truth-breadcrumb" aria-label="Breadcrumb">
-                        {activeTask
-                            ? `${activeTask.categoryTitle ?? activeTask.category} / #${activeTask.id}`
-                            : `${AGENTIC_BENCHMARK_NAME} / —`}
-                    </Breadcrumb>
-                    <TaskTitle className="truth-task-title">
-                        {activeTask?.title ?? (emptySuite ? 'No questions discovered' : 'No active task')}
-                    </TaskTitle>
-                    {activeTask ? (
-                        <div className="truth-task-meta">
-                            <span>{`Question ${displayOrdinal} of ${total}`}</span>
-                        </div>
-                    ) : null}
-                </TaskHeader>
+                {/* Keep the active-task breadcrumb/title intact, but omit the
+                    idle fallback area; an empty suite retains its own heading. */}
+                {activeTask || emptySuite ? (
+                    <TaskHeader className="truth-task-header">
+                        {activeTask ? (
+                            <Breadcrumb className="truth-breadcrumb" aria-label="Breadcrumb">
+                                {`${activeTask.categoryTitle ?? activeTask.category} / #${activeTask.id}`}
+                            </Breadcrumb>
+                        ) : null}
+                        <TaskTitle className="truth-task-title">
+                            {activeTask ? activeTask.title : 'No questions discovered'}
+                        </TaskTitle>
+                        {activeTask ? (
+                            <div className="truth-task-meta">
+                                <span>{`Question ${displayOrdinal} of ${total}`}</span>
+                            </div>
+                        ) : null}
+                    </TaskHeader>
+                ) : null}
 
                 <ComparisonCard className="truth-comparison-card" aria-labelledby="truth-comparison-title">
                     <PanelHeader className="truth-panel-header">
                         <div>
                             <PanelTitle id="truth-comparison-title">Model comparison</PanelTitle>
-                            <PanelSubtitle>Completion/output tokens (~ = streamed estimate) and discovered-suite accuracy</PanelSubtitle>
                         </div>
                     </PanelHeader>
                     <div className="truth-comparison-table" role="table" aria-label="Model comparison">
@@ -1139,7 +1141,6 @@ export const TruthBoard = React.memo((props: TruthBoardProps) => {
                     <PanelHeader className="truth-panel-header truth-results-panel-header">
                         <div>
                             <PanelTitle id="truth-results-title">Question results</PanelTitle>
-                            <PanelSubtitle>Every discovered question, grouped by plugin category</PanelSubtitle>
                         </div>
                         <div className="truth-legend" aria-label="Result state legend">
                             <span className="truth-legend-item truth-legend-item--correct"><CheckIcon />Correct</span>

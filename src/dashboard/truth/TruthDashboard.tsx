@@ -535,12 +535,11 @@ export function TruthDashboard({
     const visibleRunStatus: TruthRunnerStatus = activePlugins.length === 0 ? 'idle' : runStatus;
     const demoFleet = activePlugins.some((plugin) => plugin.demo === true);
     const suiteName = resolvedSuite.name?.trim() || AGENTIC_BENCHMARK_NAME;
-    const categoryNoun = catalog.categories.length === 1 ? 'category' : 'categories';
-    const questionNoun = catalog.tasks.length === 1 ? 'question' : 'questions';
-    const suiteSummary = `Discovered plugin suite · ${catalog.tasks.length} ${questionNoun} · ${catalog.categories.length} ${categoryNoun}`;
+    // Retain the demo-fleet descriptor without repeating discovered catalog
+    // counts in the board header; settings still describe the full suite.
     const boardSubtitle = demoFleet
-        ? `DEMO FLEET · synthetic offline providers · ${suiteSummary}`
-        : suiteSummary;
+        ? 'DEMO FLEET · synthetic offline providers'
+        : undefined;
     const missingProvider = activePlugins.some((plugin) => !plugin.createProvider);
     const runDisabled = activePlugins.length === 0 || activeTasks.length === 0 || !pluginsDone || missingProvider;
     const runDisabledReason = activeTasks.length === 0

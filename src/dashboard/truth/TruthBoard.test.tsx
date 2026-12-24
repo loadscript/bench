@@ -135,6 +135,8 @@ describe('TruthBoard dynamic plugin view', () => {
         expect(screen.getByTestId('truth-model-row-alpha').querySelector('.truth-result-cell-column')?.children).toHaveLength(1);
         expect(screen.getByRole('columnheader', { name: 'Elapsed' })).toBeTruthy();
         expect(screen.getByText('Question results')).toBeTruthy();
+        expect(screen.queryByText('Completion/output tokens (~ = streamed estimate) and discovered-suite accuracy')).toBeNull();
+        expect(screen.queryByText('Every discovered question, grouped by plugin category')).toBeNull();
 
         const headings = Array.from(container.querySelectorAll('.truth-category-heading')).map(
             (element) => element.textContent,
@@ -186,9 +188,9 @@ describe('TruthBoard dynamic plugin view', () => {
         expect(screen.getByTestId('truth-elapsed-alpha').textContent).toBe('1.5swall elapsed');
         expect(screen.getByTestId('truth-elapsed-alpha').getAttribute('data-elapsed-kind')).toBe('wall');
         expect(screen.getByTestId('truth-elapsed-beta').textContent).toBe('2srecorded question sum');
-        expect(screen.getByTestId('truth-category-elapsed-math-alpha').textContent).toBe('Recorded elapsed: 1.25s');
-        expect(screen.getByTestId('truth-category-elapsed-science-alpha').textContent).toBe('Recorded elapsed: 750 ms');
-        expect(screen.getByTestId('truth-category-elapsed-typescript-beta').textContent).toBe('Recorded elapsed: 400 ms');
+        expect(screen.getByTestId('truth-category-elapsed-math-alpha').textContent).toBe('1.25s');
+        expect(screen.getByTestId('truth-category-elapsed-science-alpha').textContent).toBe('750 ms');
+        expect(screen.getByTestId('truth-category-elapsed-typescript-beta').textContent).toBe('400 ms');
         expect(screen.getByTestId('truth-category-correct-math-alpha').textContent).toBe('1 / 2 correct');
 
         const math = screen.getByTestId('truth-category-math');
@@ -269,6 +271,10 @@ describe('TruthBoard dynamic plugin view', () => {
 
         expect(screen.getByRole('heading', { name: 'No questions discovered' })).toBeTruthy();
         expect(screen.getByText('No questions discovered. Inject a suite with tasks to populate question results.')).toBeTruthy();
+        expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+        expect(screen.queryByText('Agentic Benchmark / —')).toBeNull();
+        expect(document.querySelector('.truth-header-subtitle')).toBeNull();
+        expect(screen.queryByText(/Discovered plugin suite ·/)).toBeNull();
         expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 0');
         expect((screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement).disabled).toBe(true);
         fireEvent.click(screen.getByRole('button', { name: 'Run benchmark' }));
@@ -284,6 +290,10 @@ describe('TruthBoard dynamic plugin view', () => {
             />,
         );
         expect(screen.getByText('No models selected. Choose a model to compare benchmark results.')).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'No active task' })).toBeNull();
+        expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+        expect(screen.queryByText('Agentic Benchmark / —')).toBeNull();
+        expect(document.querySelector('.truth-task-header')).toBeNull();
         expect(screen.getByTestId('truth-category-math')).toBeTruthy();
         expect(screen.getByText('No model results')).toBeTruthy();
         expect((screen.getByRole('button', { name: 'Run benchmark' }) as HTMLButtonElement).disabled).toBe(true);

@@ -86,6 +86,8 @@ describe('TruthDashboard dynamic integration', () => {
         ]);
 
         expect(screen.getByTestId('truth-board')).toBeTruthy();
+        expect(document.querySelector('.truth-header-subtitle')).toBeNull();
+        expect(screen.queryByText(/Discovered plugin suite ·/)).toBeNull();
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(4);
         expect(screen.getByTestId('truth-category-math')).toBeTruthy();
         expect(screen.queryByTestId('truth-category-science')).toBeNull();
@@ -106,7 +108,7 @@ describe('TruthDashboard dynamic integration', () => {
             expect(screen.getByTestId(`truth-accuracy-${model}`).textContent).toContain('2 / 2');
             expect(screen.getByTestId(`truth-cumulative-${model}`).textContent).toBe('6');
             expect(screen.getByTestId(`truth-elapsed-${model}`).getAttribute('data-elapsed-kind')).toBe('wall');
-            expect(screen.getByTestId(`truth-category-elapsed-math-${model}`).textContent).toMatch(/^Recorded elapsed: /);
+            expect(screen.getByTestId(`truth-category-elapsed-math-${model}`).textContent).not.toContain('Recorded elapsed:');
         }
         expect(document.querySelectorAll('.truth-comparison-row')).toHaveLength(2);
         expect(document.querySelectorAll('.truth-result-model-row')).toHaveLength(2);
@@ -281,7 +283,10 @@ describe('TruthDashboard dynamic integration', () => {
         );
         await waitFor(() => expect(screen.getByTestId('truth-run-status').textContent).toBe('Ready'));
         expect(screen.getByTestId('truth-current-question').textContent).toBe('000 / 2');
-        expect(screen.getByRole('heading', { name: 'No active task' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'No active task' })).toBeNull();
+        expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+        expect(screen.queryByText('Agentic Benchmark / —')).toBeNull();
+        expect(document.querySelector('.truth-task-header')).toBeNull();
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
     });
 
@@ -317,7 +322,7 @@ describe('TruthDashboard dynamic integration', () => {
         expect(document.querySelectorAll('[data-truth-cell="true"]')).toHaveLength(0);
     });
 
-    it('labels a demo fleet with discovered counts rather than a fixed suite description', () => {
+    it('keeps only the demo fleet descriptor without discovered catalog counts', () => {
         const demoPlugin = {
             ...plugin('demo', 'Demo', correctGeneration),
             demo: true,
@@ -325,8 +330,9 @@ describe('TruthDashboard dynamic integration', () => {
         renderDashboard([demoPlugin]);
 
         expect(document.querySelector('.truth-header-subtitle')?.textContent).toBe(
-            'DEMO FLEET · synthetic offline providers · Discovered plugin suite · 2 questions · 1 category',
+            'DEMO FLEET · synthetic offline providers',
         );
+        expect(screen.queryByText(/Discovered plugin suite ·/)).toBeNull();
     });
 
     it('keeps a finished model complete while another model is still running', async () => {
